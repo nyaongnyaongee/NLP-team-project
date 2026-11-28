@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { closeConversation } from '../../api/conversations'
+import SplitView from '../../components/SplitView'
 import ConversationList from '../chat/ConversationList'
 import StartConversation from '../chat/StartConversation'
 import StatusFilter from '../chat/StatusFilter'
@@ -20,7 +21,7 @@ export default function ConversationsTab() {
     setNotice(null)
     try {
       replaceOne(await closeConversation(id, false))
-      if (alsoDelete) await deleteOne(id)
+      if (alsoDelete) await deleteFromList(id)
       setNotice(alsoDelete ? '대화를 종료하고 삭제했습니다.' : '대화를 종료했습니다. 종료된 대화에서 볼 수 있어요.')
     } catch (e) {
       setNotice(e instanceof Error ? e.message : '처리하지 못했습니다')
@@ -36,6 +37,18 @@ export default function ConversationsTab() {
     if ((location.state as { fromList?: boolean } | null)?.fromList) navigate(-1)
     else navigate('.', { replace: true })
   }
+  // PC 분할 화면에서는 보고 있는 대화를 목록에서 지울 수 있다. 지우는 동안 다른 대화로 옮겼으면 그대로 둔다
+  const selectedRef = useRef(selectedId)
+  useEffect(() => {
+    selectedRef.current = selectedId
+    return () => {
+      selectedRef.current = null // 이 화면을 떠난 뒤에 끝난 삭제는 화면을 옮기지 않는다
+    }
+  }, [selectedId])
+  const deleteFromList = async (id: number) => {
+    await deleteOne(id)
+    if (selectedRef.current === id) navigate('.', { replace: true })
+  }
   const [starting, setStarting] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const { show, setShow, shown, openCount, closedCount, sortControl } = useStatusFilter(conversations) // 대화 중 / 종료된 대화
@@ -50,7 +63,8 @@ export default function ConversationsTab() {
   const select = (id: number) => {
     markSeen(id)
     setNotice(null)
-    navigate({ search: `?chat=${id}` }, { state: { fromList: true } })
+    // 이미 대화를 보고 있으면(PC 분할 화면) 기록을 바꿔치기한다: 뒤로 가기가 이전 대화가 아니라 목록으로 간다
+    navigate({ search: `?chat=${id}` }, selectedId === null ? { state: { fromList: true } } : { replace: true, state: location.state })
   }
 
   const newButton = (
@@ -64,26 +78,24 @@ export default function ConversationsTab() {
     </button>
   )
 
-  if (selected) {
-    return (
-      <TeacherThread
-        key={selected.id}
-        conversation={selected}
-        onLeave={leave}
-        onBack={() => {
-          closeThread()
-          void refresh() // 보는 동안 읽은 것을 목록 숫자에 반영
-        }}
-        onDeleted={(id) => {
-          remove(id)
-          closeThread()
-          setNotice('대화를 삭제했습니다.')
-        }}
-      />
-    )
-  }
+  const thread = selected ? (
+    <TeacherThread
+      key={selected.id}
+      conversation={selected}
+      onLeave={leave}
+      onBack={() => {
+        closeThread()
+        void refresh() // 보는 동안 읽은 것을 목록 숫자에 반영
+      }}
+      onDeleted={(id) => {
+        remove(id)
+        closeThread()
+        setNotice('대화를 삭제했습니다.')
+      }}
+    />
+  ) : null
 
-  return (
+  const list = (
     <section>
       <TeacherDashboard
         unreadCount={conversations.filter((c) => c.status === 'open' && c.unread).length}
@@ -120,10 +132,11 @@ export default function ConversationsTab() {
       )}
       <ConversationList
         conversations={shown}
+        selectedId={selected?.id ?? null}
         onSelect={select}
         onEnd={(id, alsoDelete) => void endFromList(id, alsoDelete)}
         onDelete={(id) =>
-          void deleteOne(id).then(
+          void deleteFromList(id).then(
             () => setNotice('대화를 삭제했습니다.'),
             (e: unknown) => setNotice(e instanceof Error ? e.message : '삭제하지 못했습니다'),
           )
@@ -131,4 +144,6 @@ export default function ConversationsTab() {
       />
     </section>
   )
+
+  return <SplitView list={list} detail={thread} detailKey={selected?.id ?? null} placeholder="왼쪽 목록에서 대화를 선택하세요" />
 }
