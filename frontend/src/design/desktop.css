@@ -171,4 +171,9 @@
   .split-list .conv-list .row.row-card:has([aria-current='true']) {
     background: var(--light-blue);
   }
+  /* 열려 있는 신청서 · 담당자 채팅의 카드 */
+  .split-list .report-card[aria-current='true'] {
+    background: var(--light-blue);
+    border-color: var(--primary);
+  }
 }
