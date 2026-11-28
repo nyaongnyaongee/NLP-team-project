@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Message } from '../../api/types'
+import { getScroller, onScrollerScroll } from '../../components/scroller'
+import { useIsDesktop } from '../../components/useIsDesktop'
 
 const NEAR_BOTTOM = 80 // 맨 아래에서 이 안(px)이면 「아래를 보는 중」으로 본다
 
@@ -10,6 +12,7 @@ const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)
 //  - 새 메시지(마지막 번호가 커진 때만 — 정제가 끝나 높이만 바뀐 것은 제외):
 //      내가 보낸 글 → 항상 맨 아래로 / 상대 글 → 아래를 보는 중이면 맨 아래로, 위를 보는 중이면 이동하지 않고 showNew 를 켠다
 //  - 맨 아래에 닿거나 scrollToBottom 을 부르면 showNew 가 꺼진다
+//  - 휴대폰 ↔ PC 화면이 바뀌면 스크롤하는 곳이 달라지므로, 보던 위치(맨 아래 또는 보던 첫 글)를 새 곳에서 다시 맞춘다
 export function useChatScroll(messages: Message[], isMine: (m: Message) => boolean) {
   const logRef = useRef<HTMLUListElement>(null)
   const [showNew, setShowNew] = useState(false)
@@ -19,26 +22,45 @@ export function useChatScroll(messages: Message[], isMine: (m: Message) => boole
     isMineRef.current = isMine
   })
 
-  const scroller = () => logRef.current?.closest<HTMLElement>('.content') ?? null
+  const scroller = () => getScroller(logRef.current)
   const distanceFromBottom = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight
+  // 마지막으로 보던 위치. 화면이 바뀌는 순간에는 scroll 이벤트가 없어 직전 값이 남는다
+  const seen = useRef<{ atBottom: boolean; first: Element | null; offset: number }>({ atBottom: true, first: null, offset: 0 })
 
   const scrollToBottom = useCallback((smooth = true) => {
-    const el = logRef.current?.closest<HTMLElement>('.content')
+    const el = getScroller(logRef.current)
     if (!el) return
     el.scrollTo({ top: el.scrollHeight, behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' })
     setShowNew(false)
   }, [])
 
-  // 사용자가 직접 맨 아래까지 내려오면 버튼을 지운다
-  useEffect(() => {
-    const el = logRef.current?.closest<HTMLElement>('.content')
+  // 스크롤할 때: 보던 위치를 적어 두고, 사용자가 직접 맨 아래까지 내려오면 버튼을 지운다
+  useEffect(
+    () =>
+      onScrollerScroll(
+        () => logRef.current,
+        (el) => {
+          const atBottom = distanceFromBottom(el) <= NEAR_BOTTOM
+          const top = el.getBoundingClientRect().top
+          const first = Array.from(logRef.current?.children ?? []).find((row) => row.getBoundingClientRect().bottom > top) ?? null
+          seen.current = { atBottom, first, offset: first ? first.getBoundingClientRect().top - top : 0 }
+          if (atBottom) setShowNew(false)
+        },
+      ),
+    [],
+  )
+
+  const isDesktop = useIsDesktop()
+  const wasDesktopRef = useRef(isDesktop)
+  useLayoutEffect(() => {
+    if (wasDesktopRef.current === isDesktop) return
+    wasDesktopRef.current = isDesktop
+    const el = getScroller(logRef.current)
     if (!el) return
-    const onScroll = () => {
-      if (el.scrollHeight - el.scrollTop - el.clientHeight <= NEAR_BOTTOM) setShowNew(false)
-    }
-    el.addEventListener('scroll', onScroll, { passive: true })
-    return () => el.removeEventListener('scroll', onScroll)
-  }, [])
+    const { atBottom, first, offset } = seen.current
+    if (atBottom) el.scrollTop = el.scrollHeight
+    else if (first?.isConnected) el.scrollTop += first.getBoundingClientRect().top - el.getBoundingClientRect().top - offset
+  }, [isDesktop])
 
   useLayoutEffect(() => {
     if (messages.length === 0) return
