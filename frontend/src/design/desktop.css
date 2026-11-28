@@ -1,5 +1,12 @@
 /* PC 레이아웃. 다른 CSS 를 덮어써야 하므로 main.tsx 에서 마지막에 읽는다.
-   조건 밖(휴대폰 · 좁은 창 · 인쇄)의 모양은 건드리지 않는다. */
+   조건 밖(휴대폰 · 좁은 창 · 인쇄)의 모양은 건드리지 않는다.
+   조건(@media)은 components/useIsDesktop.ts 의 DESKTOP_QUERY 와 같아야 한다. */
+
+/* 목록 + 상세(SplitView)의 감싸는 칸. 휴대폰에서는 상자가 없는 것처럼 둔다 (조건 밖의 규칙은 이것 하나) */
+.split,
+.split-pane {
+  display: contents;
+}
 
 @media screen and (min-width: 1024px) and (min-height: 500px) {
   /* ── 전체 폭: 좁은 폭 제한과 「둥근 폰 카드」를 푼다 */
@@ -99,5 +106,69 @@
   .phone:not(:has(> .bottom)) > .content {
     padding-left: max(24px, calc((100% - 440px) / 2));
     padding-right: max(24px, calc((100% - 440px) / 2));
+  }
+
+  /* ── 분할 화면: .content 는 스크롤하지 않고 두 칸이 따로 스크롤한다 */
+  .phone > .content:has(.split) {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: clamp(320px, 32%, 380px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+  .split-pane {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cdddf4 transparent;
+    /* 좌우 20px 은 대화방 입력 막대의 -20px 와 맞춘 값 */
+    padding: 23px 20px 30px;
+  }
+  .split-list {
+    border-right: 0.5px solid var(--ios-hairline);
+  }
+  .split-detail > * {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .split-detail:has(.chat-screen) {
+    padding-bottom: 0;
+  }
+  .split-placeholder {
+    margin-top: 48px;
+  }
+  /* 목록이 옆에 보이므로 「‹ 목록」 단추는 숨긴다 */
+  .split-detail .bar-back,
+  .split-detail .complaint-chat-screen > .back,
+  .split-detail .complaint-detail > .back {
+    display: none;
+  }
+  /* 좁은 목록 칸: 이름이 잘리지 않게, 이름과 시각이 한 줄에 안 들어가면 시각을 다음 줄로 */
+  .split-list .conv-list .row-title {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .split-list .conv-list .row-name {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+  .split-list .conv-list .row-name > b:only-child {
+    max-width: 100%;
+  }
+  /* 열려 있는 대화의 줄 */
+  .split-list .conv-list .swipe-front:has([aria-current='true']),
+  .split-list .conv-list .row.row-card:has([aria-current='true']) {
+    background: var(--light-blue);
   }
 }
