@@ -1,0 +1,103 @@
+/* PC 레이아웃. 다른 CSS 를 덮어써야 하므로 main.tsx 에서 마지막에 읽는다.
+   조건 밖(휴대폰 · 좁은 창 · 인쇄)의 모양은 건드리지 않는다. */
+
+@media screen and (min-width: 1024px) and (min-height: 500px) {
+  /* ── 전체 폭: 좁은 폭 제한과 「둥근 폰 카드」를 푼다 */
+  html {
+    background: var(--background);
+  }
+  #root {
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: none;
+  }
+  .stage,
+  .phone-shell,
+  .phone {
+    height: 100%;
+  }
+
+  /* ── 위 머리: 로고 · 학교와 계정 줄을 한 줄로 */
+  .top.masthead {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 10px 24px;
+    z-index: 10; /* 프로필 메뉴가 아래 내용에 가리지 않게 */
+  }
+  .top.masthead .brand-row {
+    flex: 0 0 auto;
+  }
+  .top.masthead .logo-lockup.ieum-lockup {
+    --ieum-mark-height: 32px;
+  }
+  .top.masthead .topline {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+  }
+  .top.masthead .who {
+    text-align: right;
+  }
+
+  /* ── 메뉴가 있는 화면: 왼쪽 사이드바 (마크업 순서는 그대로, 배치만) */
+  .phone:has(> .bottom) {
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .phone:has(> .bottom) > .top {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .phone:has(> .bottom) > .content {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+  }
+  .phone > .bottom {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 0;
+    padding: 16px 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-top: 0;
+    border-right: 0.5px solid var(--ios-hairline);
+  }
+  /* 교사 메뉴의 고정 폭(complaints.css)은 세로 메뉴에서는 높이가 되므로 푼다 */
+  .phone > .bottom button {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 14px;
+    text-align: left;
+  }
+  .phone > .bottom .ico {
+    flex: none;
+    margin: 0;
+  }
+  .phone > .bottom .nav-label {
+    font-size: 14px;
+  }
+
+  /* ── 내용: 가운데 정렬, 너무 긴 줄이 되지 않게 */
+  .phone > .content {
+    padding-left: max(24px, calc((100% - 760px) / 2));
+    padding-right: max(24px, calc((100% - 760px) / 2));
+  }
+  /* 메뉴가 없는 화면(로그인 · 초대) */
+  .phone:not(:has(> .bottom)) > .content {
+    padding-left: max(24px, calc((100% - 440px) / 2));
+    padding-right: max(24px, calc((100% - 440px) / 2));
+  }
+}
