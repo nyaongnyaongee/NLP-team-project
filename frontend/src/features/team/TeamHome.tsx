@@ -4,6 +4,7 @@ import { completeComplaint, getComplaint, listComplaintChats, listComplaints, re
 import type { ComplaintCaseDetail, ComplaintCaseSummary, ComplaintChannel, ComplaintChatSummary, ComplaintEvidence, ComplaintReport, ComplaintStatus } from '../../api/types'
 import AppShell from '../../components/AppShell'
 import BottomNav, { type NavItem } from '../../components/BottomNav'
+import SplitView from '../../components/SplitView'
 import { ChatIcon, ComplaintIcon } from '../../components/icons'
 import { useSync } from '../../realtime/useSync'
 import { formatTime } from '../chat/formatTime'
@@ -50,14 +51,12 @@ function TeamApplications() {
   const [filter, setFilter] = useState<ComplaintStatus>('received')
   const [params, setParams] = useSearchParams()
   const selectedId = Number(params.get('case')) || null
-  if (selectedId !== null) {
-    return <TeamApplicationDetail key={selectedId} caseId={selectedId} onBack={() => {
-      setParams({})
-      void refresh()
-    }} />
-  }
+  const detail = selectedId !== null ? <TeamApplicationDetail key={selectedId} caseId={selectedId} onBack={() => {
+    setParams({})
+    void refresh()
+  }} /> : null
   const shown = cases.filter((complaint) => complaint.status === filter)
-  return (
+  const list = (
     <section className="complaint-page">
       <div className="eyebrow">SCHOOL SUPPORT TEAM</div>
       <h2>민원 이관 신청서</h2>
@@ -72,7 +71,9 @@ function TeamApplications() {
       {loaded && shown.length === 0 && <p className="empty">{STATUS_LABEL[filter]} 신청서가 없습니다.</p>}
       <ul className="plain-list complaint-case-list">
         {shown.map((complaint) => <li key={complaint.id}>
-          <button type="button" className="report-card" onClick={() => setParams({ case: String(complaint.id) })}>
+          {/* 자동으로 고르지 않는다: 신청서를 읽으면 서버가 접수됨 → 진행 중으로 바꾼다. 다른 것으로 옮길 때는 기록을 바꿔치기 */}
+          <button type="button" className="report-card" aria-current={complaint.id === selectedId ? 'true' : undefined}
+            onClick={() => setParams({ case: String(complaint.id) }, { replace: selectedId !== null })}>
             <span className="report-card-top"><span className="tag">{STATUS_LABEL[complaint.status]}</span><small>{formatTime(complaint.created_at)}</small></span>
             <h3>#{complaint.id} · {complaint.teacher_name} 선생님</h3>
             <p>{complaint.parent_name} 학부모 · 대화 {complaint.conversation_ids.length}건</p>
@@ -82,6 +83,7 @@ function TeamApplications() {
       </ul>
     </section>
   )
+  return <SplitView list={list} detail={detail} detailKey={selectedId} placeholder="왼쪽 목록에서 신청서를 선택하세요" />
 }
 
 function EvidenceReference({ evidence, children }: { evidence: ComplaintEvidence; children?: ReactNode }) {
@@ -250,14 +252,14 @@ function TeamChatTab({ channel }: { channel: ComplaintChannel }) {
   const selectedId = Number(params.get('case')) || null
   const selected = chats.find((chat) => chat.case_id === selectedId) ?? null
   const label = channel === 'parent' ? '학부모' : '교사'
-  if (selected) return <>
+  const detail = selected ? <>
     <Link className="complaint-case-jump" to={`/team?case=${selected.case_id}`}>신청서 #{selected.case_id} 바로 보기 →</Link>
     <ComplaintChatThread key={`${selected.case_id}-${channel}`} caseId={selected.case_id} channel={channel}
       counterpartName={selected.counterpart_name} status={selected.status} onRead={refresh}
       onBack={() => { setParams({}); void refresh() }} />
-  </>
+  </> : null
   const shown = chats.filter((chat) => chat.status === filter)
-  return <section className="complaint-page">
+  const list = <section className="complaint-page">
     <div className="eyebrow">SCHOOL SUPPORT TEAM</div><h2>{label}채팅</h2>
     <p className="sub">민원 신청서별로 {label}와 직접 대화합니다. 처리 완료된 대화는 읽기만 가능합니다.</p>
     {!loaded && !error && <p className="loading">채팅 목록 불러오는 중</p>}
@@ -269,7 +271,8 @@ function TeamChatTab({ channel }: { channel: ComplaintChannel }) {
     </div>
     {loaded && shown.length === 0 && <p className="empty">{STATUS_LABEL[filter]} {label}채팅이 없습니다.</p>}
     <ul className="plain-list complaint-case-list">{shown.map((chat) => <li key={chat.case_id}>
-      <button type="button" className="report-card" onClick={() => setParams({ case: String(chat.case_id) })}>
+      <button type="button" className="report-card" aria-current={chat.case_id === selected?.case_id ? 'true' : undefined}
+        onClick={() => setParams({ case: String(chat.case_id) }, { replace: selectedId !== null })}>
         <span className="report-card-top"><span className="tag">{STATUS_LABEL[chat.status]}</span>
           {chat.unread_count > 0 && <span className="unread" aria-label={`안 읽은 메시지 ${chat.unread_count}개`}>
             {chat.unread_count > 99 ? '99+' : chat.unread_count}
@@ -281,4 +284,5 @@ function TeamChatTab({ channel }: { channel: ComplaintChannel }) {
       <Link className="complaint-case-jump" to={`/team?case=${chat.case_id}`}>신청서 #{chat.case_id} 보기 →</Link>
     </li>)}</ul>
   </section>
+  return <SplitView list={list} detail={detail} detailKey={selected?.case_id ?? null} placeholder="왼쪽 목록에서 채팅을 선택하세요" />
 }
