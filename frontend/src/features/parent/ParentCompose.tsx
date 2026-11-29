@@ -130,7 +130,7 @@ export default function ParentCompose() {
       {!scenario && (
         <>
           <h2 className="hero-title">
-            선생님께
+            선생님께{' '}
             <br />
             이야기를 전해보세요.
           </h2>

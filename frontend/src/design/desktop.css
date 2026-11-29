@@ -1272,8 +1272,14 @@
   .compose-home .hero-title br {
     display: none;
   }
+  /* 설명은 제목 줄 오른쪽 끝에 작게 (제목만 왼쪽에 있으면 줄이 한쪽으로 쏠려 보인다) */
   .compose-home .hero-title + .sub {
-    display: none;
+    grid-area: hero;
+    justify-self: end;
+    align-self: center;
+    margin: 0 0 var(--sp-4);
+    font-size: var(--fs-label);
+    color: var(--text-2);
   }
   /* 공지 상세: 학부모는 「‹ 공지사항」 줄이 제목 줄 자리, 교사는 그 자리를 비워 같은 높이에서 시작 */
   .content :has(> .notice-split) > .back {
