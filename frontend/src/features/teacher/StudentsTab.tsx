@@ -202,7 +202,8 @@ function StudentDetail({ students, conversations }: { students: Student[]; conve
       <div className="section-title">
         <h3>메모</h3>
       </div>
-      <StudentMemoBox key={student.id} studentId={student.id} studentName={student.name} />
+      {/* 형제끼리 key 가 같으면 학생을 바꿀 때 앞 학생의 메모 칸이 남는다 */}
+      <StudentMemoBox key={`memo-${student.id}`} studentId={student.id} studentName={student.name} />
 
       <div className="section-title">
         <h3>학부모와의 대화</h3>
@@ -223,7 +224,7 @@ function StudentDetail({ students, conversations }: { students: Student[]; conve
         <StatusFilter show={show} setShow={setShow} openCount={openCount} closedCount={closedCount} shownCount={shown.length} sort={sortControl} />
       )}
       <ConversationList conversations={shown} onSelect={openChat} />
-      <DeletedConversations key={student.id} studentId={student.id} onOpen={(c) => navigate('.', { state: { viewDeleted: c } })} />
+      <DeletedConversations key={`deleted-${student.id}`} studentId={student.id} onOpen={(c) => navigate('.', { state: { viewDeleted: c } })} />
     </section>
   )
 }
