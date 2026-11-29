@@ -802,7 +802,7 @@ input.notice-input.student-search {
   border-radius: var(--r-pill);
   padding: var(--sp-2) var(--sp-3);
   min-height: var(--touch);
-  background: var(--danger-bg);
+  background: var(--fill);
   color: var(--danger);
   font-size: var(--fs-label);
   font-weight: 600;

@@ -8,6 +8,8 @@ import { formatTime } from '../chat/formatTime'
 import { useResource } from '../chat/useResource'
 import ComplaintChatThread from '../complaints/ComplaintChatThread'
 import { STATUS_TONE } from '../complaints/statusTone'
+import EmptyState from '../../components/EmptyState'
+import { HeadsetIcon } from '../../components/icons'
 
 const EMPTY: ComplaintChatSummary[] = []
 
@@ -44,7 +46,9 @@ export default function ParentComplaintChat() {
       <p className="sub">담당자가 연락한 대화가 여기에 표시됩니다.</p>
       {!loaded && !error && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
-      {loaded && !error && chats.length === 0 && <div className="empty">담당자와의 대화가 아직 없어요</div>}
+      {loaded && !error && chats.length === 0 && <EmptyState icon={<HeadsetIcon />} title="담당자와의 대화가 아직 없어요" ghost={2}>
+        학교 민원 담당자가 연락을 드리면 여기에서 대화할 수 있어요.
+      </EmptyState>}
       {chats.map((chat) => (
         <button
           type="button"

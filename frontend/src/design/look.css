@@ -79,12 +79,15 @@
   font-size: var(--fs-title-1);
   line-height: 1.4;
   font-weight: 700;
-  margin: 6px 0 10px;
+  margin: var(--sp-1) 0 6px;
+}
+.hero-title + .sub {
+  margin-bottom: 0;
 }
 .teacher-cards {
   display: grid;
   gap: 10px;
-  margin: var(--sp-5) 0 6px;
+  margin: var(--sp-5) 0 var(--sp-1);
 }
 .teacher-card {
   display: flex;
@@ -98,6 +101,11 @@
   padding: var(--sp-4);
   color: var(--navy);
   position: relative;
+}
+.teacher-cards:not(.compact) .avatar.big {
+  width: 52px;
+  height: 52px;
+  font-size: 21px;
 }
 .teacher-cards[role='radiogroup'] .teacher-card:not(.on) {
   background: var(--white);
@@ -124,10 +132,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 26px 0 var(--sp-3);
+  margin: 22px 0 10px;
 }
 .compose-head h3 {
-  font-size: var(--fs-title-2);
+  font-size: var(--fs-title-3);
   margin: 0;
 }
 .link-button {
@@ -142,39 +150,79 @@
 }
 .example-chips {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
+  flex-wrap: nowrap;
+  gap: 6px;
   margin-bottom: var(--sp-3);
 }
 .example-chips button {
-  border: 1px solid var(--border);
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  border: 1px solid var(--tint-border);
   border-radius: var(--r-pill);
-  background: var(--white);
-  color: var(--navy);
+  background: var(--light-blue);
+  color: var(--primary-strong);
   font-size: var(--fs-label);
   font-weight: 600;
-  padding: 10px var(--sp-4);
+  padding: var(--sp-2);
   min-height: var(--touch);
 }
+@media (max-width: 380px) {
+  .example-chips button {
+    font-size: var(--fs-caption);
+    padding: var(--sp-2) var(--sp-1);
+  }
+}
 .example-chips button:hover {
-  background: var(--light-blue);
+  border-color: var(--primary);
+  background: var(--tint-hover);
 }
-textarea.compose-text {
-  height: 150px;
-  margin-top: 0;
-  border-radius: var(--r-m);
+/* 입력칸 · 글자 수 · 전송이 한 카드 */
+.compose-box {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-l);
+  box-shadow: var(--ios-shadow);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.primary.send-big {
-  margin-top: 14px;
-  min-height: 54px;
-  border-radius: var(--r-m);
-  font-size: var(--fs-title-3);
+.compose-box:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(0, 98, 209, 0.15);
+}
+.compose-box textarea.compose-text {
+  display: block;
+  height: 160px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background: transparent;
+  padding: var(--sp-4) var(--sp-4) var(--sp-2);
+  resize: none;
+  box-shadow: none;
+}
+.compose-box textarea.compose-text:focus-visible {
+  outline: none;
+}
+.compose-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 10px 10px var(--sp-4);
+  border-top: 1px solid var(--ios-hairline);
 }
 .char-count {
-  text-align: right;
   font-size: var(--fs-caption);
   color: var(--secondary);
-  margin: var(--sp-2) 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+.primary.send-big {
+  width: auto;
+  min-width: 112px;
+  min-height: 46px;
+  border-radius: var(--r-m);
+  font-size: var(--fs-body);
+  padding: 10px var(--sp-5);
 }
 
 /* ── 교사 「대화 목록」 위: 인사 + 숫자 카드 */
@@ -215,4 +263,19 @@ textarea.compose-text {
   color: var(--action-text);
   font-size: var(--fs-title-2);
   font-weight: 700;
+}
+
+/* 「교사 전용 · 김민지 선생님」 (AppShell 이 역할 · 이름을 나눠 그린다. PC 막대에서는 desktop.css 가 두 줄로) */
+.who-role::after {
+  content: ' · ';
+}
+
+/* 자주 쓰는 글: 휴대폰은 이름만 (아이콘 · 설명 · › 는 PC 에서만, desktop.css) */
+.example-chips .template-ico,
+.example-chips .template-text small,
+.example-chips .template-arrow {
+  display: none;
+}
+.example-chips .template-text b {
+  font-weight: inherit;
 }

@@ -73,3 +73,46 @@ export const RefreshIcon = () => (
     <path d="M20 4v5h-5" />
   </Icon>
 )
+
+// 헤드셋: 학부모 하단 「담당자」 (민원 담당자와 대화) — 「대화」 말풍선과 구별
+export const HeadsetIcon = () => (
+  <Icon>
+    <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+    <rect x="3" y="13" width="4" height="6" rx="1.5" />
+    <rect x="17" y="13" width="4" height="6" rx="1.5" />
+    <path d="M19 19v.5a2.5 2.5 0 0 1-2.5 2.5H13" />
+  </Icon>
+)
+
+// 물음표 말풍선: 자주 묻는 질문 빈 화면
+export const QuestionIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" />
+    <path d="M12 17h.01" />
+  </Icon>
+)
+
+// 받은 편지함: 신청서 · 목록 빈 화면
+export const InboxIcon = () => (
+  <Icon>
+    <path d="M4 13h4l1.5 2.5h5L16 13h4" />
+    <path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z" />
+  </Icon>
+)
+
+// 시계: 자주 쓰는 글 「조퇴 · 지각」
+export const ClockIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Icon>
+)
+
+// 깃발: 자주 쓰는 글 「체험학습 신청」
+export const FlagIcon = () => (
+  <Icon>
+    <path d="M5 21V4" />
+    <path d="M5 4h11l-2 4 2 4H5" />
+  </Icon>
+)

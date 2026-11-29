@@ -3,7 +3,9 @@ import { Link, Navigate } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { HOME_PATH } from '../../auth/roles'
-import AppShell from '../../components/AppShell'
+import AppShell, { SCHOOL_NAME } from '../../components/AppShell'
+import { ChatIcon, ComplaintIcon, TodoIcon } from '../../components/icons'
+import logo from '../../design/ieum-logo.png'
 
 const BAD_CREDENTIALS = '아이디 또는 비밀번호가 틀렸습니다'
 
@@ -39,36 +41,70 @@ export default function LoginPage() {
 
   return (
     <AppShell title="이음 로그인">
-      <div className="eyebrow">SCHOOL COMMUNICATION</div>
-      <h2>소통은 부드럽게,<br />업무는 간편하게</h2>
-      <p className="sub">학교와 가정을 잇는 소통</p>
-      <form className="manual-form login-form" onSubmit={onSubmit} noValidate>
-        <label className="editor-label" htmlFor="login-id">아이디</label>
-        <input
-          id="login-id"
-          aria-describedby={error ? 'login-error' : undefined}
-          value={loginId}
-          onChange={(e) => setLoginId(e.target.value)}
-          autoComplete="username"
-          autoCapitalize="none"
-        />
-        <label className="editor-label" htmlFor="login-password">비밀번호</label>
-        <input
-          id="login-password"
-          aria-describedby={error ? 'login-error' : undefined}
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-        />
-        {error && <p id="login-error" className="alert" role="alert">{error}</p>}
-        <button type="submit" className="primary" disabled={busy}>
-          {busy ? (<><span className="spinner" />로그인 중</>) : '로그인'}
-        </button>
-      </form>
-      <p className="join-link">
-        학부모이신가요? <Link to="/join">초대 코드로 시작하기</Link>
-      </p>
+      {/* PC: 왼쪽 소개 | 오른쪽 로그인 카드. 휴대폰: 제목 아래 카드 하나 (소개 목록 · 큰 로고는 숨김). design/login.css */}
+      <div className="login-page">
+        <aside className="login-hero">
+          <span className="logo-lockup ieum-lockup login-hero-logo" role="img" aria-label="이음">
+            <img className="ieum-art" src={logo} alt="" width={216} height={130} />
+          </span>
+          <h2 className="login-title">
+            소통은 부드럽게,
+            <br />
+            업무는 간편하게
+          </h2>
+          <p className="login-lead">{SCHOOL_NAME} 선생님과 학부모님을 잇는 소통 공간, 이음</p>
+          <ul className="login-points">
+            <li>
+              <span className="login-point-ico"><ChatIcon /></span>
+              <span><b>거친 말은 부드럽게</b>학부모 메시지를 AI가 다듬어 선생님께 전해요</span>
+            </li>
+            <li>
+              <span className="login-point-ico"><TodoIcon /></span>
+              <span><b>할 일 · 일정은 알아서</b>대화 속 준비물 · 약속을 할 일과 달력으로 정리해요</span>
+            </li>
+            <li>
+              <span className="login-point-ico"><ComplaintIcon /></span>
+              <span><b>부당한 민원은 담당자에게</b>근거 보고서와 함께 민원 담당자에게 넘겨요</span>
+            </li>
+          </ul>
+        </aside>
+
+        <div className="login-panel">
+          <div className="login-card">
+            <h3>로그인</h3>
+            <p className="login-card-sub">학교에서 받은 아이디로 들어오세요</p>
+            <form className="manual-form login-form" onSubmit={onSubmit} noValidate>
+              <label className="editor-label" htmlFor="login-id">아이디</label>
+              <input
+                id="login-id"
+                aria-describedby={error ? 'login-error' : undefined}
+                value={loginId}
+                onChange={(e) => setLoginId(e.target.value)}
+                autoComplete="username"
+                autoCapitalize="none"
+                placeholder="아이디"
+              />
+              <label className="editor-label" htmlFor="login-password">비밀번호</label>
+              <input
+                id="login-password"
+                aria-describedby={error ? 'login-error' : undefined}
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                placeholder="비밀번호"
+              />
+              {error && <p id="login-error" className="alert" role="alert">{error}</p>}
+              <button type="submit" className="primary" disabled={busy}>
+                {busy ? (<><span className="spinner" />로그인 중</>) : '로그인'}
+              </button>
+            </form>
+            <p className="join-link">
+              학부모이신가요? <Link to="/join">초대 코드로 시작하기</Link>
+            </p>
+          </div>
+        </div>
+      </div>
     </AppShell>
   )
 }

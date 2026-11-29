@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { createTodo } from '../../api/tasks'
 import ManualTaskForm from './ManualTaskForm'
+import PlanTabs from './PlanTabs'
 import TaskItem from './TaskItem'
 import { useTaskList } from './useTaskList'
+import EmptyState from '../../components/EmptyState'
+import { TodoIcon } from '../../components/icons'
 
 // 교사 "할 일" 탭: 추가된 할 일 목록, 체크(done), 수정, 삭제, 미완료 개수, 「＋ 할 일 추가」로 직접 등록
 export default function TodosTab() {
@@ -12,9 +15,13 @@ export default function TodosTab() {
 
   return (
     <section>
+      <PlanTabs active="todos" />
       <div className="eyebrow">MY TO-DO LIST</div>
       <div className="tool-heading">
-        <h2>할 일</h2>
+        <h2>
+          오늘의 할 일 {!loading && !error && <span className="count">{remaining}</span>}
+        </h2>
+        <PlanTabs active="todos" where="heading" />
         {!adding && (
           <button type="button" className="manual-add" onClick={() => setAdding(true)}>
             ＋ 할 일 추가
@@ -32,19 +39,26 @@ export default function TodosTab() {
           }}
         />
       )}
-      {!loading && !error && <p className="sub">미완료 {remaining}개</p>}
       {loading && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
+      <div className="page-panel">
+      {/* PC: 제목 아래 화면 끝까지 차는 흰 판 (안에서만 스크롤). 휴대폰은 display: contents — design/desktop.css */}
       {!loading && !error && tasks.length === 0 && (
-        <div className="empty">
-          <div className="big">☑</div>등록된 할 일이 없어요
-        </div>
+        <EmptyState
+          icon={<TodoIcon />}
+          title="할 일이 비어 있어요"
+          ghost={3}
+          action={!adding && <button type="button" className="empty-cta" onClick={() => setAdding(true)}>＋ 할 일 추가</button>}
+        >
+          학부모와의 대화를 종료하면 AI가 준비물 · 제출물 같은 할 일 후보를 뽑아 드려요. 직접 추가할 수도 있어요.
+        </EmptyState>
       )}
       <ul className="plain-list">
         {tasks.map((t) => (
           <TaskItem key={t.id} task={t} variant="todo" onUpdated={replace} onRemoved={remove} />
         ))}
       </ul>
+      </div>
     </section>
   )
 }
