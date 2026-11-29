@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import logo from '../design/ieum-logo.png'
+import { setAlertsEnabled, useAlertsEnabled } from '../realtime/alerts'
 import { useRealtimeHub } from '../realtime/RealtimeContext'
 import AccountBar from './AccountBar'
 import { RefreshIcon } from './icons'
@@ -16,15 +17,24 @@ const WHO: Record<string, (name: string) => [string, string]> = {
   complaint_team: (n) => ['민원담당자 전용', n],
 }
 
-// 실시간 알림 연결 상태 (교사 화면 「알림 ON」). 끊기면 화면은 2초마다 다시 읽는다
+// 교사 새 메시지 알림 켜고 끄기 (「알림 ON / OFF」, 이 브라우저에 저장). 소리 · 알림 창만 끄고 화면 실시간 갱신은 그대로.
+// 서버 연결이 끊긴 동안은 점이 회색이고 화면은 2초마다 다시 읽는다 (title 에 상태)
 function LiveBadge() {
   const hub = useRealtimeHub()
   const [ready, setReady] = useState(() => hub.isReady())
   useEffect(() => hub.onReadyChange(setReady), [hub])
+  const on = useAlertsEnabled()
+  const state = ready ? '' : ' 지금은 연결 중이라 잠시마다 새로 읽어요.'
   return (
-    <span className={`live-badge${ready ? '' : ' off'}`} title={ready ? '새 메시지를 바로 받아요' : '연결 중 — 잠시마다 새로 읽어요'}>
-      알림 {ready ? 'ON' : 'OFF'}
-    </span>
+    <button
+      type="button"
+      className={`live-badge${on ? '' : ' off'}${ready ? '' : ' offline'}`}
+      aria-pressed={on}
+      title={(on ? '새 메시지가 오면 소리로 알려요. 누르면 꺼요.' : '알림이 꺼져 있어요. 누르면 켜요.') + state}
+      onClick={() => setAlertsEnabled(!on)}
+    >
+      알림 {on ? 'ON' : 'OFF'}
+    </button>
   )
 }
 

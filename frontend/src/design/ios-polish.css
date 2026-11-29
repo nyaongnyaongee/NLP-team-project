@@ -248,12 +248,28 @@ input.notice-input:focus,
 }
 /* 밀어서 나오는 단추: iOS 회색 · 빨강 */
 .swipe-action {
-  background: var(--text-3);
-  border-radius: var(--r-l);
+  border-radius: 12px;
+  background: #f1f3f7;
+  color: var(--text-2);
   font-weight: 600;
 }
+.swipe-action:hover {
+  background: #e7eaf0;
+}
 .swipe-action.danger {
-  background: var(--badge-red);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.swipe-action.danger:hover {
+  background: var(--danger-bg-hover);
+}
+.swipe-action.confirm {
+  background: var(--text-2);
+  color: #fff;
+}
+.swipe-action.danger.confirm {
+  background: var(--danger);
+  color: #fff;
 }
 .swipe-front .row {
   box-shadow: var(--ios-shadow);
@@ -902,18 +918,31 @@ input.notice-input.student-search {
   white-space: nowrap;
 }
 
-/* 안 읽은 수: 이름 옆이 아니라 아바타 오른쪽 위 모서리 (이름이 잘리지 않게) */
+/* 안 읽은 수: 줄 오른쪽 아래 작은 빨간 알약 (아바타 · 이름을 가리지 않게) */
 .avatar-wrap { position: relative; flex-shrink: 0; display: inline-block; }
-.unread.on-avatar {
+.unread.row-unread {
   position: absolute;
-  top: -6px;
-  right: -7px;
-  min-width: 19px;
-  height: 19px;
+  right: var(--sp-4);
+  bottom: 16px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 5px;
-  font-size: var(--fs-badge);
-  border: 2px solid var(--white);
-  box-sizing: content-box;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+/* 마우스를 올려 ⋯ 가 보이는 동안 · 줄을 밀어 연 동안은 숫자를 숨긴다 */
+.row-card:has(.row-close) .row-unread,
+.row-card:has(.row-more:focus-visible) .row-unread {
+  visibility: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .row-card:hover:has(.row-more) .row-unread {
+    visibility: hidden;
+  }
 }
 
 .sub {

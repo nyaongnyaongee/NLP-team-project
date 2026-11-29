@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { onScrollerScroll } from '../../components/scroller'
 
-const COLUMN = 64 // 오른쪽 동작 버튼 열의 너비 (px)
-const COLUMN_CONFIRM = 88 // 「다시 눌러 확인」 단계의 열 너비
+const ACTION_W = 62 // 동작 버튼 하나가 차지하는 너비 (px, 사이 여백 포함). 버튼은 줄 안에 작은 둥근 네모로 가로로 놓인다
+const CONFIRM_MIN = 120 // 「다시 눌러 확인」 단계: 누른 버튼 하나가 열 전체를 쓰고, 이보다 좁으면 넓힌다
 const OPEN_RATIO = 0.4 // 열 너비의 이만큼 넘게 밀고 놓으면 열린다
 const FLICK = 0.3 // px/ms. 이보다 빠르게 튕기면 방향대로 열리거나 닫힌다
 const OVERSHOOT_MAX = 24 // 열 너비보다 더 끌 수 있는 최대 거리 (고무줄)
@@ -18,7 +18,7 @@ export type SwipeAction = {
   onConfirm: () => void // 「다시 눌러 확인」 단계에서 한 번 더 눌렀을 때 실행
 }
 
-// 목록 줄: 왼쪽으로 밀거나(스와이프) 줄 안의 「⋯」 를 누르면 줄이 왼쪽으로 밀리며 오른쪽에 동작 버튼이 세로로 나타난다.
+// 목록 줄: 왼쪽으로 밀거나(스와이프) 줄 안의 「⋯」 를 누르면 줄이 왼쪽으로 밀리며 오른쪽에 동작 버튼이 가로로 나타난다.
 // 두 방법은 같은 열린 상태(open)로 이어진다. children 은 줄 안의 ⋯ · ✕ 버튼이 같은 열기·닫기를 부를 수 있게 함수로 받는다.
 //  - 닫기: ✕ · 줄 본문 누르기 · 줄 밖 누르기 · 목록 스크롤 · 오른쪽으로 밀기 · Esc
 //  - 실행: 버튼을 한 번 누르면 「다시 눌러 확인」으로 바뀌고, 한 번 더 누르면 실행한다 (확인 창을 쓰지 않는다)
@@ -49,9 +49,10 @@ export default function SwipeRow({
 
   if (!open && confirming !== null) setConfirming(null) // 닫히면 확인 단계도 처음으로
 
-  const width = confirming !== null ? COLUMN_CONFIRM : COLUMN
+  const base = ACTION_W * actions.length
+  const width = confirming !== null ? Math.max(base, CONFIRM_MIN) : base
   const offset = dx ?? (open ? -width : 0)
-  const reveal = Math.min(1, Math.max(0, (Math.abs(offset) - 12) / (COLUMN - 12))) // 미는 만큼 글자가 진해진다
+  const reveal = Math.min(1, Math.max(0, (Math.abs(offset) - 12) / (base - 12))) // 미는 만큼 글자가 진해진다
 
   const requestOpen = () => {
     setFocusRequest('first')
@@ -186,7 +187,7 @@ export default function SwipeRow({
           >
             <span className="swipe-label">
               <b>{a.label}</b>
-              {confirming === a.key && <small>다시 눌러 확인</small>}
+              {confirming === a.key && <small>한 번 더 누르기</small>}
             </span>
           </button>
         ))}

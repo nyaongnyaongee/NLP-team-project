@@ -14,6 +14,7 @@ import { useOpenTodoCount } from '../tasks/useOpenTodoCount'
 import { useSync } from '../../realtime/useSync'
 import ConversationsTab from './ConversationsTab'
 import StudentsTab from './StudentsTab'
+import { useNewMessageAlert } from './useNewMessageAlert'
 import TeacherComplaints from '../complaints/TeacherComplaints'
 import DemoCardsPage from '../demo/DemoCardsPage'
 
@@ -21,7 +22,8 @@ const EMPTY_CHATS: ComplaintChatSummary[] = []
 
 // 교사 화면의 틀: 위에 계정 표시, 가운데에 탭 내용, 아래에 탭 메뉴 (명세 8장 주소 구조: /teacher/...)
 export default function TeacherHome() {
-  const { conversations } = useConversations()
+  const { conversations, loading, error } = useConversations()
+  useNewMessageAlert(conversations, !loading && error === null)
   const unread = conversations.reduce((n, c) => n + (c.unread ?? 0), 0)
   const loadComplaintChats = useCallback(() => listComplaintChats('teacher'), [])
   const { data: complaintChats, loaded: chatsLoaded, error: chatsError, refresh: refreshChats } = useResource(loadComplaintChats, EMPTY_CHATS)

@@ -797,6 +797,10 @@
   .split-list .conv-list .row.row-card:hover {
     background: var(--row-hover);
   }
+  /* 밀었을 때 뒤의 버튼(고무줄로 늘인 색)이 줄 위로 비치지 않게 */
+  .split-list .conv-list .swipe-front {
+    background: var(--surface);
+  }
   .split-list .conv-list .swipe-front:has([aria-current='true']),
   .split-list .conv-list .row.row-card:has([aria-current='true']) {
     background: var(--tint);
@@ -804,6 +808,79 @@
   }
   .split-list:has(.conv-list) .empty-state {
     margin: var(--sp-4) var(--sp-5);
+  }
+
+  /* PC: 줄을 밀지 않는다. ⋯ 를 누르거나 끌면 줄 아래에 버튼 줄이 펼쳐진다 (글을 가리거나 자르지 않게, 목록 칸이 좁아 옆엔 자리가 없다) */
+  .split-list .conv-list .swipe {
+    display: flex;
+    flex-direction: column;
+  }
+  .split-list .conv-list .swipe-front {
+    transform: none !important;
+  }
+  .split-list .conv-list .swipe.active .row.row-card {
+    border-bottom-color: transparent;
+    background: var(--row-hover);
+  }
+  .split-list .conv-list .swipe:not(.active) .swipe-actions {
+    display: none;
+  }
+  .split-list .conv-list .swipe.active .swipe-actions {
+    order: 2;
+    width: auto !important;
+    gap: 8px;
+    margin-top: -6px;
+    padding: 0 var(--sp-5) 14px calc(var(--sp-5) + 52px);
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 1;
+    background: var(--row-hover);
+    border-bottom: 1px solid var(--pc-line, var(--ios-hairline));
+    transition: none;
+  }
+  .split-list .conv-list .swipe-action {
+    flex: 1;
+    height: 38px;
+    min-height: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: #e9ecf2;
+    color: var(--text-1);
+  }
+  .split-list .conv-list .swipe-action:hover {
+    background: #dfe3eb;
+  }
+  .split-list .conv-list .swipe-action.danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+  .split-list .conv-list .swipe-action.danger:hover {
+    background: var(--danger-bg-hover);
+  }
+  .split-list .conv-list .swipe-action.confirm {
+    background: var(--text-1);
+    color: #fff;
+  }
+  .split-list .conv-list .swipe-action.danger.confirm {
+    background: var(--danger);
+    color: #fff;
+  }
+  .split-list .conv-list .swipe-action b {
+    font-size: var(--fs-label);
+  }
+  .split-list .conv-list .swipe-label {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    opacity: 1;
+  }
+  .split-list .conv-list .swipe-action small {
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    opacity: 0.85;
   }
 
   /* 교사 민원 이관 세 칸: 모두 같은 높이의 흰 카드 */
@@ -1380,6 +1457,16 @@
   }
   .phone:has(> .bottom) > .top .live-badge.off {
     color: var(--text-3);
+  }
+  .phone:has(> .bottom) > .top .live-badge:hover {
+    text-decoration: underline;
+  }
+  /* 연결이 끊긴 동안: 글자는 그대로, 점만 주황 */
+  .phone:has(> .bottom) > .top .live-badge.offline {
+    opacity: 1;
+  }
+  .phone:has(> .bottom) > .top .live-badge.offline::before {
+    background: var(--warning);
   }
   .phone:has(> .bottom) > .top .reset {
     grid-area: reset;
