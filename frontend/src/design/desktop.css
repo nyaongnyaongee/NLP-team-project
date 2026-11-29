@@ -10,7 +10,8 @@
 .split,
 .split-pane,
 .compose-side,
-.compose-main {
+.compose-main,
+.tc-col {
   display: contents;
 }
 
@@ -370,10 +371,19 @@
     margin: 0;
   }
 
-  /* ── 학생 명단: 초대 코드 · 검색 한 줄, 명단은 폭에 맞춰 여러 칸 */
+  /* ── 학생 명단: 화면 높이에 맞춤. 초대 코드 · 검색 한 줄, 명단은 폭에 맞춰 여러 칸이고 넘치면 명단 안에서만 스크롤 */
+  .phone > .content:has(> section > .invite-card) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: var(--sp-6);
+  }
   section:has(> .invite-card) {
+    flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     column-gap: var(--sp-4);
     align-items: center;
   }
@@ -389,47 +399,107 @@
     margin: 0 0 var(--sp-4);
   }
   section:has(> .invite-card) > ul.line-list {
-    column-width: 300px;
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    align-content: start;
     column-gap: 0;
-    column-rule: 0.5px solid var(--ios-hairline);
   }
   section:has(> .invite-card) > ul.line-list > li {
-    break-inside: avoid;
+    border-bottom: 0.5px solid var(--ios-hairline);
+  }
+  section:has(> .invite-card) > ul.line-list .student-line {
+    min-height: 0;
+    padding-top: 10px;
+    padding-bottom: 10px;
   }
 
-  /* ── 교사 민원 이관: 왼쪽 담당자 채팅 · 안내 | 오른쪽 새 신청서, 지난 신청은 아래 전체 폭.
-     영문 머리(eyebrow)는 숨겨져 있어 줄을 차지하지 않는다. 제목 1 · 설명 2 · 두 상자 3 · 4 (신청서 3~4).
-     4줄을 1fr 로 둬서 신청서가 길어도 두 상자 사이가 벌어지지 않게. 나머지는 빈 5줄부터 */
-  .teacher-complaints {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-    grid-template-rows: auto auto auto 1fr;
-    column-gap: 32px;
-    align-items: start;
+  /* ── 교사 민원 이관: 화면 높이에 맞춘 세 칸, 화면 자체는 스크롤하지 않는다 (넘치면 그 칸 안에서만)
+     [담당자 채팅 · 안내 | 새 신청서(대화 고르기 칸이 남는 높이를 채움) | 내 이관 신청] */
+  .phone > .content:has(> .teacher-complaints) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: var(--sp-6);
   }
-  .teacher-complaints > * {
+  .teacher-complaints {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(250px, 0.9fr) minmax(0, 1.25fr) minmax(260px, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: var(--sp-5);
+    padding-bottom: 0;
+  }
+  .teacher-complaints > h2,
+  .teacher-complaints > h2 + .sub {
     grid-column: 1 / -1;
   }
-  .teacher-complaints > h2 {
-    grid-row: 1;
-  }
   .teacher-complaints > h2 + .sub {
-    grid-row: 2;
+    margin-bottom: var(--sp-5);
   }
-  .teacher-complaints > .teacher-support-entry {
-    grid-column: 1;
+  .teacher-complaints > .tc-col,
+  .teacher-complaints > .complaint-form {
     grid-row: 3;
-    margin: var(--sp-4) 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
   }
-  .teacher-complaints > .report-policy {
+  .teacher-complaints > .tc-side {
     grid-column: 1;
-    grid-row: 4;
-    margin: 0;
+    overflow-y: auto;
   }
+  .teacher-complaints > .tc-side > * {
+    margin: 0;
+    flex: none;
+  }
+  /* 가운데: 신청서 카드가 칸 높이 전체, 그 안의 대화 고르기 목록이 남는 높이를 채우고 스크롤 */
   .teacher-complaints > .complaint-form {
     grid-column: 2;
-    grid-row: 3 / span 2;
-    margin-top: var(--sp-4);
+    margin: 0;
+    overflow: hidden;
+  }
+  .teacher-complaints > .complaint-form > * {
+    flex: none;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  .teacher-complaints > .complaint-form > .complaint-choices {
+    flex: 1 1 auto;
+    min-height: 120px;
+    max-height: none;
+    overflow-y: auto;
+  }
+  .teacher-complaints > .complaint-form > textarea {
+    min-height: 96px;
+    height: 96px;
+    resize: none;
+  }
+  /* 오른쪽: 내 이관 신청, 목록만 스크롤 */
+  .teacher-complaints > .tc-history {
+    grid-column: 3;
+    gap: 0;
+  }
+  .teacher-complaints > .tc-history > * {
+    flex: none;
+  }
+  .teacher-complaints > .tc-history > .complaint-page-heading {
+    margin: 0;
+  }
+  .teacher-complaints > .tc-history > .complaint-status-tabs {
+    margin: var(--sp-3) 0;
+    flex-wrap: nowrap;
+  }
+  .teacher-complaints > .tc-history > .complaint-case-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .teacher-complaints > .tc-history .complaint-case-list .report-card:first-child {
+    margin-top: 0;
   }
 
   /* 두 칸 격자 안에서도 「공지 / 자주 묻는 질문」 · 「할 일 / 캘린더」 탭은 글자 폭만 */
