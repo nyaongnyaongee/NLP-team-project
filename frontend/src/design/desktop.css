@@ -1292,4 +1292,114 @@
   .notice-split:first-child {
     margin-top: 56px;
   }
+
+  /* ═════ 막대 아래 계정 칸 (새로 짬): [이니셜 · 이름 / 역할(· 알림) · 새로고침] 한 줄 카드 ═════
+     이니셜을 누르면 로그아웃 메뉴가 위로 열린다. 앞의 계정 규칙(.who 100% 줄 · profile margin)을 모두 덮는다 */
+  .phone:has(> .bottom) > .top > .topline {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 36px;
+    grid-template-areas:
+      'avatar who reset'
+      'avatar live reset';
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 3px;
+    margin: var(--sp-3);
+    padding: 12px 12px 12px 14px;
+    border: 1px solid var(--pc-line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: none;
+  }
+  .phone:has(> .bottom) > .top .profile {
+    grid-area: avatar;
+    margin: 0;
+  }
+  .phone:has(> .bottom) > .top .profile-button {
+    width: 40px;
+    height: 40px;
+    font-size: var(--fs-body);
+    font-weight: 700;
+  }
+  .phone:has(> .bottom) > .top .profile-menu {
+    top: auto;
+    bottom: calc(100% + 10px);
+    left: 0;
+    right: auto;
+    width: 220px;
+  }
+  .phone:has(> .bottom) > .top .who {
+    grid-area: who;
+    flex: none;
+    order: 0;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  /* 알림 표시가 없는 화면(학부모 · 담당자)은 이름 · 역할이 두 줄 가운데 */
+  .phone:has(> .bottom) > .top > .topline:not(:has(.live-badge)) .who {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .phone:has(> .bottom) > .top .who-name {
+    order: -1;
+    overflow: hidden;
+    font-size: var(--fs-body-s);
+    font-weight: 700;
+    color: var(--text-1);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .phone:has(> .bottom) > .top .who-role {
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .phone:has(> .bottom) > .top .live-badge {
+    grid-area: live;
+    justify-self: start;
+    align-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--success);
+    font-size: var(--fs-badge);
+    font-weight: 600;
+  }
+  .phone:has(> .bottom) > .top .live-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .phone:has(> .bottom) > .top .live-badge.off {
+    color: var(--text-3);
+  }
+  .phone:has(> .bottom) > .top .reset {
+    grid-area: reset;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid #d3d7df;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text-2);
+  }
+  .phone:has(> .bottom) > .top .reset:hover {
+    background: var(--surface-sub);
+    color: var(--text-1);
+  }
+  .phone:has(> .bottom) > .top .reset svg {
+    width: 18px;
+    height: 18px;
+  }
 }
