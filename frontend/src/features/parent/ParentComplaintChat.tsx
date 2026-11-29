@@ -7,6 +7,7 @@ import { useSync } from '../../realtime/useSync'
 import { formatTime } from '../chat/formatTime'
 import { useResource } from '../chat/useResource'
 import ComplaintChatThread from '../complaints/ComplaintChatThread'
+import { STATUS_TONE } from '../complaints/statusTone'
 
 const EMPTY: ComplaintChatSummary[] = []
 
@@ -54,7 +55,7 @@ export default function ParentComplaintChat() {
           onClick={() => navigate(`/parent/support?case=${chat.case_id}`, { replace: selectedId !== null })}
         >
           <span className="report-card-top">
-            <span className="tag">{chat.status === 'completed' ? '처리 완료' : '진행 중'}</span>
+            <span className={`tag ${STATUS_TONE[chat.status]}`}>{chat.status === 'completed' ? '처리 완료' : '진행 중'}</span>
             {chat.last_message_at && <small>{formatTime(chat.last_message_at)}</small>}
           </span>
           <h3>{chat.counterpart_name || '민원 담당자'}</h3>

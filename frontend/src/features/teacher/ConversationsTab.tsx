@@ -22,7 +22,7 @@ export default function ConversationsTab() {
     try {
       replaceOne(await closeConversation(id, false))
       if (alsoDelete) await deleteFromList(id)
-      setNotice(alsoDelete ? '대화를 종료하고 삭제했습니다.' : '대화를 종료했습니다. 종료된 대화에서 볼 수 있어요.')
+      setDone(alsoDelete ? '대화를 종료하고 삭제했습니다.' : '대화를 종료했습니다. 종료된 대화에서 볼 수 있어요.')
     } catch (e) {
       setNotice(e instanceof Error ? e.message : '처리하지 못했습니다')
     }
@@ -51,7 +51,10 @@ export default function ConversationsTab() {
     if (selectedRef.current === id) closeThread()
   }
   const [starting, setStarting] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  // 완료 안내(done)와 오류(error)는 모양과 읽어 주는 방식이 다르다
+  const [message, setMessage] = useState<{ text: string; done: boolean } | null>(null)
+  const setNotice = (text: string | null) => setMessage(text === null ? null : { text, done: false })
+  const setDone = (text: string) => setMessage({ text, done: true })
   const { show, setShow, shown, openCount, closedCount, sortControl } = useStatusFilter(conversations) // 대화 중 / 종료된 대화
   const selected = conversations.find((c) => c.id === selectedId) ?? null
   const todoCount = useOpenTodoCount()
@@ -91,7 +94,7 @@ export default function ConversationsTab() {
       onDeleted={(id) => {
         remove(id)
         closeThread()
-        setNotice('대화를 삭제했습니다.')
+        setDone('대화를 삭제했습니다.')
       }}
     />
   ) : null
@@ -105,7 +108,11 @@ export default function ConversationsTab() {
       />
       {loading && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
-      {notice && <p className="alert" role="alert" ref={revealRef}>{notice}</p>}
+      {message && (
+        <p className={message.done ? 'notice-done' : 'alert'} role={message.done ? 'status' : 'alert'} ref={revealRef}>
+          {message.text}
+        </p>
+      )}
       {!loading && !error && conversations.length === 0 && (
         <div className="empty">
           <div className="big">▤</div>아직 대화가 없어요. 「＋ 새 대화」로 학부모와 대화를 시작하세요
@@ -138,7 +145,7 @@ export default function ConversationsTab() {
         onEnd={(id, alsoDelete) => void endFromList(id, alsoDelete)}
         onDelete={(id) =>
           void deleteFromList(id).then(
-            () => setNotice('대화를 삭제했습니다.'),
+            () => setDone('대화를 삭제했습니다.'),
             (e: unknown) => setNotice(e instanceof Error ? e.message : '삭제하지 못했습니다'),
           )
         }

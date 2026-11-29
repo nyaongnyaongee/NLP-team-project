@@ -18,11 +18,7 @@ export default function ParentCalendar() {
     <section>
       <div className="eyebrow">CALENDAR</div>
       <div className="tool-heading">
-        <h2>
-          학교 일정,
-          <br />
-          한눈에 확인하세요.
-        </h2>
+        <h2>캘린더</h2>
       </div>
       {loading && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}

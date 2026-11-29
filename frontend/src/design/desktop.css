@@ -36,8 +36,8 @@
   .top.masthead {
     display: flex;
     align-items: center;
-    gap: 24px;
-    padding: 10px 24px;
+    gap: var(--sp-6);
+    padding: 10px var(--sp-6);
     z-index: 10; /* 프로필 메뉴가 아래 내용에 가리지 않게 */
   }
   .top.masthead .brand-row {
@@ -75,9 +75,9 @@
     grid-row: 2;
     flex-direction: column;
     align-items: stretch;
-    gap: 4px;
+    gap: var(--sp-1);
     min-height: 0;
-    padding: 16px 12px;
+    padding: var(--sp-4) var(--sp-3);
     overflow-x: hidden;
     overflow-y: auto;
     border-top: 0;
@@ -88,10 +88,10 @@
     flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--sp-3);
     min-height: 46px;
     padding: 0 14px;
-    font-size: 14px;
+    font-size: 0.875rem;
     text-align: left;
   }
   .phone > .bottom .ico {
@@ -99,7 +99,7 @@
     margin: 0;
   }
   .phone > .bottom .nav-label {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 
   /* ── 내용: 가운데 정렬, 너무 긴 줄이 되지 않게 */
@@ -137,7 +137,7 @@
     scrollbar-width: thin;
     scrollbar-color: #cdddf4 transparent;
     /* 좌우 20px 은 대화방 입력 막대의 -20px 와 맞춘 값 */
-    padding: 23px 20px 30px;
+    padding: 23px var(--sp-5) 30px;
   }
   .split-list {
     border-right: 0.5px solid var(--ios-hairline);
@@ -180,5 +180,12 @@
   .split-list .report-card[aria-current='true'] {
     background: var(--light-blue);
     border-color: var(--primary);
+  }
+}
+
+@media screen and (min-width: 1024px) and (min-height: 500px) {
+  .phone > .bottom .nav-label .badge {
+    position: static;
+    margin-left: 2px;
   }
 }

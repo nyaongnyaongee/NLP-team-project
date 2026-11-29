@@ -14,11 +14,7 @@ export default function TodosTab() {
     <section>
       <div className="eyebrow">MY TO-DO LIST</div>
       <div className="tool-heading">
-        <h2>
-          오늘의 할 일,
-          <br />
-          하나씩 체크하세요.
-        </h2>
+        <h2>할 일</h2>
         {!adding && (
           <button type="button" className="manual-add" onClick={() => setAdding(true)}>
             ＋ 할 일 추가

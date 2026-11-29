@@ -15,11 +15,7 @@ export default function CalendarTab() {
     <section>
       <div className="eyebrow">MY CALENDAR</div>
       <div className="tool-heading">
-        <h2>
-          선생님의 약속,
-          <br />
-          한눈에 확인하세요.
-        </h2>
+        <h2>캘린더</h2>
         {!adding && (
           <button type="button" className="manual-add" onClick={() => setAdding(true)}>
             ＋ 일정 추가

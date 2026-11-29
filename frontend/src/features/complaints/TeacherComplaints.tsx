@@ -7,6 +7,7 @@ import { parentTitle } from '../chat/chatTitle'
 import { useConversations } from '../chat/useConversations'
 import { useResource } from '../chat/useResource'
 import ComplaintChatThread from './ComplaintChatThread'
+import { STATUS_TONE } from './statusTone'
 
 const EMPTY: ComplaintCaseSummary[] = []
 const STATUS_LABEL: Record<ComplaintStatus, string> = {
@@ -183,7 +184,7 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
         {filteredCases.map((complaint) => (
           <li key={complaint.id} className="report-card">
             <div className="report-card-top">
-              <span className="tag">{STATUS_LABEL[complaint.status]}</span>
+              <span className={`tag ${STATUS_TONE[complaint.status]}`}>{STATUS_LABEL[complaint.status]}</span>
               <small>{formatTime(complaint.created_at)}</small>
             </div>
             <h3>민원 #{complaint.id} · {complaint.parent_name} 학부모</h3>

@@ -46,6 +46,7 @@ export default function LoginPage() {
         <label className="editor-label" htmlFor="login-id">아이디</label>
         <input
           id="login-id"
+          aria-describedby={error ? 'login-error' : undefined}
           value={loginId}
           onChange={(e) => setLoginId(e.target.value)}
           autoComplete="username"
@@ -54,12 +55,13 @@ export default function LoginPage() {
         <label className="editor-label" htmlFor="login-password">비밀번호</label>
         <input
           id="login-password"
+          aria-describedby={error ? 'login-error' : undefined}
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           autoComplete="current-password"
         />
-        {error && <p className="alert" role="alert">{error}</p>}
+        {error && <p id="login-error" className="alert" role="alert">{error}</p>}
         <button type="submit" className="primary" disabled={busy}>
           {busy ? (<><span className="spinner" />로그인 중</>) : '로그인'}
         </button>
