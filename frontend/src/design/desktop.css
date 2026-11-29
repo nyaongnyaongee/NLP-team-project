@@ -1,20 +1,28 @@
-/* PC 레이아웃. 다른 CSS 를 덮어써야 하므로 main.tsx 에서 마지막에 읽는다.
-   조건 밖(휴대폰 · 좁은 창 · 인쇄)의 모양은 건드리지 않는다.
-   조건(@media)은 components/useIsDesktop.ts 의 DESKTOP_QUERY 와 같아야 한다. */
+/* PC 레이아웃 (폭 1024 · 높이 500 이상). 다른 CSS 를 덮어써야 하므로 main.tsx 에서 마지막에 읽는다.
+   조건(@media)은 components/useIsDesktop.ts 의 DESKTOP_QUERY 와 같아야 한다. 조건 밖(휴대폰 · 인쇄)은 건드리지 않는다.
 
-/* 목록 + 상세(SplitView)의 감싸는 칸. 휴대폰에서는 상자가 없는 것처럼 둔다 (조건 밖의 규칙은 이것 하나) */
+   모양: 왼쪽 세로 막대(로고 · 학교 / 메뉴 / 계정)가 화면 높이 전체, 오른쪽은 내용이 화면 끝까지.
+   마크업은 휴대폰과 같다 (AppShell: .phone > header.top + main.content + nav.bottom).
+   PC 에서는 header.top 을 display: contents 로 풀어 그 안의 로고 줄(.brand-row)과 계정 줄(.topline)을
+   막대의 위 · 아래 칸에 따로 놓는다. 요소를 옮기지 않으므로 창 크기를 바꿔도 화면이 다시 만들어지지 않는다. */
+
+/* 목록 + 상세(SplitView) · 글쓰기 두 칸의 감싸는 칸. 휴대폰에서는 상자가 없는 것처럼 둔다 */
 .split,
-.split-pane {
+.split-pane,
+.compose-side,
+.compose-main {
   display: contents;
 }
 
 @media screen and (min-width: 1024px) and (min-height: 500px) {
-  /* PC CSS 가 실제로 적용됐다는 표시. components/useIsDesktop.ts 가 읽는다. 지우면 PC 에서도 휴대폰 구성이 된다 */
+  /* PC CSS 가 실제로 적용됐다는 표시. components/useIsDesktop.ts 가 읽는다 */
   :root {
     --ieum-layout: desktop;
+    --side-w: 232px;
+    --page-x: 40px;
   }
 
-  /* ── 전체 폭: 좁은 폭 제한과 「둥근 폰 카드」를 푼다 */
+  /* ── 폰 틀을 푼다 */
   html {
     background: var(--background);
   }
@@ -32,88 +40,145 @@
     height: 100%;
   }
 
-  /* ── 위 머리: 로고 · 학교와 계정 줄을 한 줄로 */
-  .top.masthead {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-6);
-    padding: 10px var(--sp-6);
-    z-index: 10; /* 프로필 메뉴가 아래 내용에 가리지 않게 */
-  }
-  .top.masthead .brand-row {
-    flex: 0 0 auto;
-  }
-  .top.masthead .logo-lockup.ieum-lockup {
-    --ieum-mark-height: 32px;
-  }
-  .top.masthead .topline {
-    flex: 1;
-    min-width: 0;
-    margin-top: 0;
-  }
-  .top.masthead .who {
-    text-align: right;
-  }
-
-  /* ── 메뉴가 있는 화면: 왼쪽 사이드바 (마크업 순서는 그대로, 배치만) */
+  /* ── 메뉴가 있는 화면: [막대 | 내용] */
   .phone:has(> .bottom) {
     display: grid;
-    grid-template-columns: 208px minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: var(--side-w) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand main'
+      'nav main'
+      'account main';
+    /* 막대 바탕(흰색 + 오른쪽 가는 선)은 칸 셋에 나눠 칠하지 않고 한 번에 */
+    background: linear-gradient(
+      90deg,
+      var(--surface) calc(var(--side-w) - 1px),
+      var(--ios-hairline) calc(var(--side-w) - 1px) var(--side-w),
+      var(--background) var(--side-w)
+    );
   }
   .phone:has(> .bottom) > .top {
-    grid-column: 1 / -1;
-    grid-row: 1;
+    display: contents;
   }
-  .phone:has(> .bottom) > .content {
-    grid-column: 2;
-    grid-row: 2;
-    min-height: 0;
+
+  /* 막대 위: 로고 · 학교 */
+  .phone:has(> .bottom) > .top > .brand-row {
+    grid-area: brand;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 24px 22px 20px;
   }
+  .phone:has(> .bottom) > .top .logo-lockup.ieum-lockup {
+    --ieum-mark-height: 34px;
+  }
+  .phone:has(> .bottom) > .top .school-name {
+    padding-left: 0;
+    border-left: 0;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  /* 막대 아래: 계정 (누구 · 알림 · 새로고침 · 프로필) */
+  .phone:has(> .bottom) > .top > .topline {
+    grid-area: account;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: 14px 16px 18px;
+    border-top: 0.5px solid var(--ios-hairline);
+  }
+  .phone:has(> .bottom) > .top .who {
+    flex: 1 0 100%;
+    order: -1;
+    font-size: var(--fs-caption);
+    text-align: left;
+  }
+  .phone:has(> .bottom) > .top .profile {
+    margin-left: auto;
+  }
+  /* 막대 맨 아래라 프로필 메뉴는 위로 연다 */
+  .phone:has(> .bottom) > .top .profile-menu {
+    top: auto;
+    bottom: calc(100% + 8px);
+  }
+
+  /* 막대 가운데: 메뉴 */
   .phone > .bottom {
-    grid-column: 1;
-    grid-row: 2;
+    grid-area: nav;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--sp-1);
+    gap: 2px;
     min-height: 0;
-    padding: var(--sp-4) var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
     overflow-x: hidden;
     overflow-y: auto;
-    border-top: 0;
-    border-right: 0.5px solid var(--ios-hairline);
+    border: 0;
+    background: transparent;
   }
-  /* 교사 메뉴의 고정 폭(complaints.css)은 세로 메뉴에서는 높이가 되므로 푼다 */
   .phone > .bottom button {
     flex: 0 0 auto;
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-height: 46px;
-    padding: 0 14px;
-    font-size: 0.875rem;
+    min-height: 44px;
+    padding: 0 var(--sp-3);
+    border-radius: var(--r-m);
+    color: var(--text-1);
+    font-weight: 500;
     text-align: left;
   }
-  .phone > .bottom .ico {
+  .phone > .bottom button:hover:not(.active) {
+    background: var(--fill);
+  }
+  .phone > .bottom button.active {
+    background: var(--tint);
+    color: var(--primary-strong);
+    font-weight: 700;
+  }
+  .phone > .bottom .ico,
+  .phone > .bottom .ico svg {
     flex: none;
+    width: 20px;
+    height: 20px;
     margin: 0;
   }
   .phone > .bottom .nav-label {
-    font-size: 0.875rem;
+    font-size: var(--fs-body-s);
+  }
+  .phone > .bottom .nav-label .badge {
+    position: static;
+    margin-left: var(--sp-1);
   }
 
-  /* ── 내용: 가운데 정렬, 너무 긴 줄이 되지 않게 */
-  .phone > .content {
-    padding-left: max(24px, calc((100% - 760px) / 2));
-    padding-right: max(24px, calc((100% - 760px) / 2));
+  /* ── 내용: 폭 제한 없이 화면 끝까지 */
+  .phone:has(> .bottom) > .content {
+    grid-area: main;
+    min-height: 0;
+    padding: 32px var(--page-x) 48px;
   }
-  /* 메뉴가 없는 화면(로그인 · 초대) */
+
+  /* 메뉴가 없는 화면(로그인 · 초대 · 상황 고르기): 가운데 좁은 칸 */
+  .phone:not(:has(> .bottom)) > .top.masthead {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-6);
+    padding: 12px var(--sp-6);
+  }
+  .phone:not(:has(> .bottom)) > .top .topline {
+    flex: 1;
+    margin-top: 0;
+  }
   .phone:not(:has(> .bottom)) > .content {
     padding-left: max(24px, calc((100% - 440px) / 2));
     padding-right: max(24px, calc((100% - 440px) / 2));
   }
 
-  /* ── 분할 화면: .content 는 스크롤하지 않고 두 칸이 따로 스크롤한다 */
+  /* ── 분할 화면 (대화 · 민원 신청서 · 담당자 채팅): 목록 칸 + 상세 칸, 두 칸이 따로 스크롤 */
   .phone > .content:has(.split) {
     display: flex;
     flex-direction: column;
@@ -122,7 +187,7 @@
   }
   .split {
     display: grid;
-    grid-template-columns: clamp(320px, 32%, 380px) minmax(0, 1fr);
+    grid-template-columns: clamp(340px, 28%, 420px) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     flex: 1;
     min-height: 0;
@@ -137,21 +202,32 @@
     scrollbar-width: thin;
     scrollbar-color: #cdddf4 transparent;
     /* 좌우 20px 은 대화방 입력 막대의 -20px 와 맞춘 값 */
-    padding: 23px var(--sp-5) 30px;
+    padding: 28px var(--sp-5) 32px;
   }
   .split-list {
+    padding-left: var(--sp-6);
+    padding-right: var(--sp-5);
     border-right: 0.5px solid var(--ios-hairline);
+    background: var(--surface-sub);
   }
-  .split-detail > * {
-    max-width: 760px;
-    margin-left: auto;
-    margin-right: auto;
+  .split-detail {
+    background: var(--surface);
+  }
+  /* 대화방이 아닌 상세(신청서 · 보고서)는 글 줄이 너무 길지 않게 */
+  .split-detail > :not(.chat-screen):not(.split-placeholder) {
+    max-width: 920px;
   }
   .split-detail:has(.chat-screen) {
     padding-bottom: 0;
   }
+  .split-detail:has(> .split-placeholder) {
+    display: grid;
+    place-items: center;
+    background: var(--background);
+  }
   .split-placeholder {
-    margin-top: 48px;
+    margin: 0;
+    color: var(--text-3);
   }
   /* 목록이 옆에 보이므로 「‹ 목록」 단추는 숨긴다 */
   .split-detail .bar-back,
@@ -171,21 +247,145 @@
   .split-list .conv-list .row-name > b:only-child {
     max-width: 100%;
   }
-  /* 열려 있는 대화의 줄 */
+  /* 열려 있는 대화의 줄 · 신청서 카드 */
   .split-list .conv-list .swipe-front:has([aria-current='true']),
   .split-list .conv-list .row.row-card:has([aria-current='true']) {
-    background: var(--light-blue);
+    background: var(--tint);
   }
-  /* 열려 있는 신청서 · 담당자 채팅의 카드 */
   .split-list .report-card[aria-current='true'] {
-    background: var(--light-blue);
+    background: var(--tint);
     border-color: var(--primary);
   }
-}
 
-@media screen and (min-width: 1024px) and (min-height: 500px) {
-  .phone > .bottom .nav-label .badge {
-    position: static;
-    margin-left: 2px;
+  /* ── 글쓰기(학부모): 왼쪽 인사 · 받는 선생님, 오른쪽 메시지 작성 */
+  .compose-home:has(> .compose-main) {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.6fr);
+    column-gap: 48px;
+    align-items: start;
+  }
+  .compose-home > .compose-side,
+  .compose-home > .compose-main {
+    display: block;
+    min-width: 0;
+  }
+  .compose-home > .compose-main .compose-head {
+    margin-top: var(--sp-2);
+  }
+  .compose-home > .compose-main textarea.compose-text {
+    height: 320px;
+  }
+
+  /* ── 달력 (교사 내 일정 · 학부모 학교 일정): 달력 | 고른 날 일정 */
+  section:has(> .calendar-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+  section:has(> .calendar-card) > * {
+    grid-column: 1 / -1;
+  }
+  section:has(> .calendar-card) > .calendar-card {
+    grid-column: 1;
+    margin: 0;
+  }
+  section:has(> .calendar-card) > .calendar-card + * {
+    grid-column: 2;
+    min-width: 0;
+  }
+  section:has(> .calendar-card) > .calendar-card + * > .section-title:first-child {
+    margin-top: var(--sp-2);
+  }
+
+  /* ── 카드 목록은 폭에 맞춰 여러 칸: 할 일 · 공지 */
+  section:has(> .tool-heading) > ul.plain-list:has(> li.todo) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--sp-3);
+    align-items: start;
+  }
+  section:has(> .tool-heading) > ul.plain-list:has(> li.todo) > li {
+    margin: 0;
+  }
+  div:has(> article.notice-card) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: var(--sp-4);
+    align-items: start;
+  }
+  div:has(> article.notice-card) > * {
+    grid-column: 1 / -1;
+  }
+  div:has(> article.notice-card) > article.notice-card {
+    grid-column: auto;
+    margin: 0;
+  }
+
+  /* ── 학생 명단: 초대 코드 · 검색 한 줄, 명단은 폭에 맞춰 여러 칸 */
+  section:has(> .invite-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--sp-4);
+    align-items: center;
+  }
+  section:has(> .invite-card) > * {
+    grid-column: 1 / -1;
+  }
+  section:has(> .invite-card) > .invite-card {
+    grid-column: 1;
+    margin: 0 0 var(--sp-4);
+  }
+  section:has(> .invite-card) > .search-row {
+    grid-column: 2;
+    margin: 0 0 var(--sp-4);
+  }
+  section:has(> .invite-card) > ul.line-list {
+    column-width: 300px;
+    column-gap: 0;
+    column-rule: 0.5px solid var(--ios-hairline);
+  }
+  section:has(> .invite-card) > ul.line-list > li {
+    break-inside: avoid;
+  }
+
+  /* ── 교사 민원 이관: 왼쪽 담당자 채팅 · 안내 | 오른쪽 새 신청서, 지난 신청은 아래 전체 폭.
+     영문 머리(eyebrow)는 숨겨져 있어 줄을 차지하지 않는다. 제목 1 · 설명 2 · 두 상자 3 · 4 (신청서 3~4).
+     4줄을 1fr 로 둬서 신청서가 길어도 두 상자 사이가 벌어지지 않게. 나머지는 빈 5줄부터 */
+  .teacher-complaints {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 32px;
+    align-items: start;
+  }
+  .teacher-complaints > * {
+    grid-column: 1 / -1;
+  }
+  .teacher-complaints > h2 {
+    grid-row: 1;
+  }
+  .teacher-complaints > h2 + .sub {
+    grid-row: 2;
+  }
+  .teacher-complaints > .teacher-support-entry {
+    grid-column: 1;
+    grid-row: 3;
+    margin: var(--sp-4) 0;
+  }
+  .teacher-complaints > .report-policy {
+    grid-column: 1;
+    grid-row: 4;
+    margin: 0;
+  }
+  .teacher-complaints > .complaint-form {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    margin-top: var(--sp-4);
+  }
+
+  /* 두 칸 격자 안에서도 「공지 / 자주 묻는 질문」 · 「할 일 / 캘린더」 탭은 글자 폭만 */
+  .board-tabs {
+    justify-self: start;
   }
 }
