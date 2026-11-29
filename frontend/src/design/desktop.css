@@ -730,8 +730,9 @@
     margin-left: var(--sp-5);
     margin-right: var(--sp-5);
   }
-  .split-list:has(.conv-list) > section > :first-child {
-    margin-top: 24px;
+  /* 첫 칸이 숨은 영문 머리(eyebrow)일 때 위 여백이 안 먹어 「＋ 새 문의」가 화면 위 끝에 붙던 것 → 칸 자체에 위 여백 */
+  .split-list:has(.conv-list) > section {
+    padding-top: 24px;
   }
   .split-list .home-dash {
     margin-bottom: var(--sp-4);
@@ -947,5 +948,222 @@
   }
   .split-detail .composer-field:focus-within {
     border-color: var(--primary);
+  }
+
+  /* ═════ 공통 요소 다듬기 (일반 사이트처럼): 알약형 → 모서리 10px 단추, 그림자 → 얇은 테두리, 입력칸 · 탭 · 태그 크기 통일 ═════ */
+
+  /* 판 · 카드: 그림자 대신 1px 테두리 */
+  .page-panel,
+  .mcal-board,
+  .mcal-side,
+  .notice-split-main,
+  .notice-split-side,
+  .teacher-complaints > .tc-col,
+  .teacher-complaints > .complaint-form,
+  .compose-home .compose-box,
+  .login-card,
+  .invite-card,
+  .empty-state:not(.inline),
+  .report-card,
+  .complaint-report-summary,
+  .complaint-reason-evidence,
+  .report-section {
+    box-shadow: none;
+    border: 1px solid var(--pc-line);
+  }
+  .page-panel,
+  .mcal-board,
+  .mcal-side,
+  .notice-split-main,
+  .notice-split-side,
+  .teacher-complaints > .tc-col,
+  .teacher-complaints > .complaint-form,
+  .compose-home .compose-box {
+    border-radius: 12px;
+  }
+  .page-panel > .empty-state,
+  .notice-split-main > *,
+  .notice-split-side > * {
+    border: 0;
+  }
+
+  /* 화면 제목 줄: 제목 24px, 오른쪽 단추와 가운데 맞춤 */
+  .tool-heading,
+  .notice-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    min-height: 40px;
+    margin: 0 0 var(--sp-4);
+  }
+  .tool-heading h2,
+  .notice-heading h2,
+  .complaint-page > h2,
+  .teacher-complaints > h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  h2 .count {
+    border-radius: 6px;
+    padding: 0 8px;
+    font-size: var(--fs-caption);
+    vertical-align: 4px;
+  }
+
+  /* 단추: 주요 만들기 단추는 파란 채움, 나머지는 흰 바탕 + 테두리. 모두 높이 40 · 모서리 10 */
+  .notice-create,
+  .manual-add,
+  .new-conv,
+  .empty-state-action .empty-cta,
+  .empty-state-action a.empty-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 0 var(--sp-4);
+    border: 0;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: none;
+  }
+  .notice-create:hover,
+  .manual-add:hover,
+  .new-conv:hover,
+  .empty-state-action .empty-cta:hover {
+    background: var(--primary-hover);
+    color: #fff;
+  }
+  .content .outline,
+  .content a.outline,
+  .nr-btn,
+  .head-action,
+  .memo-toggle,
+  .sort-trigger,
+  .phone > .top .reset {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid #d3d7df;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text-1);
+    font-size: var(--fs-label);
+    font-weight: 600;
+    box-shadow: none;
+  }
+  .content .outline:hover,
+  .nr-btn:hover,
+  .head-action:hover,
+  .memo-toggle:hover,
+  .sort-trigger:hover {
+    background: var(--surface-sub);
+    border-color: #c4c9d3;
+  }
+  .nr-btn.danger,
+  .head-action:not(.faq-toggle) {
+    color: var(--danger);
+  }
+  .head-action.faq-toggle {
+    color: var(--primary-strong);
+  }
+  .head-action.faq-toggle.on,
+  .memo-toggle.on {
+    background: var(--tint);
+    border-color: var(--tint-border);
+  }
+  .nr-btn.primary-pill {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .phone > .top .reset {
+    width: 36px;
+    padding: 0;
+  }
+  .content .primary {
+    border-radius: 10px;
+  }
+
+  /* 탭(진행 중 / 종료 · 공지 / 자주 묻는 질문 · 상태): 높이 36, 모서리 10 */
+  .chips,
+  .complaint-status-tabs {
+    padding: 3px;
+    gap: 2px;
+    border-radius: 10px;
+    background: #eef0f4;
+  }
+  .chips button,
+  .complaint-status-tabs button {
+    min-height: 32px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: var(--fs-label);
+  }
+  .chips button.active,
+  .complaint-status-tabs button.active {
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+  }
+
+  /* 입력칸 */
+  .content input:not([type='checkbox']):not([type='radio']),
+  .content textarea,
+  .content select {
+    border: 1px solid #d3d7df;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+  .content input:not([type='checkbox']):not([type='radio']):focus,
+  .content textarea:focus,
+  .content select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 113, 240, 0.12);
+    outline: none;
+  }
+  .compose-home .compose-box textarea.compose-text,
+  .compose-home .compose-box textarea.compose-text:focus {
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* 태그 · 상태 표시 */
+  .content .tag,
+  .nr-status {
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: var(--fs-badge);
+    font-weight: 600;
+  }
+
+  /* 왼쪽 막대: 고른 메뉴도 모서리 10 */
+  .phone > .bottom button {
+    border-radius: 10px;
+  }
+  .phone:has(> .bottom) > .top > .topline {
+    border-radius: 12px;
+  }
+
+  /* 글쓰기: 자주 쓰는 글 · 자녀 추가도 같은 단추 모양 */
+  .compose-home .example-chips button {
+    min-height: 40px;
+    border: 1px solid #d3d7df;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text-1);
+    font-weight: 500;
+  }
+  .compose-home .example-chips button:hover {
+    border-color: var(--primary);
+    color: var(--primary-strong);
+    background: var(--surface);
+  }
+  .compose-home .teacher-card {
+    border-radius: 12px;
+    border: 1px solid var(--tint-border);
   }
 }
