@@ -31,7 +31,7 @@
   :root {
     --ieum-layout: desktop;
     --pc-line: #e6e8ee; /* PC 의 모든 구분선 (막대 경계 · 목록 줄 · 칸 경계) 한 가지 */
-    --side-w: 232px;
+    --side-w: 272px;
     --page-x: 40px;
   }
 
@@ -123,6 +123,9 @@
   /* 막대 가운데: 메뉴 */
   .phone > .bottom {
     grid-area: nav;
+    /* 폰 아래 탭의 반투명 흐림이 남으면 뒤의 막대 경계선을 뭉개 회색 띠가 된다 */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
@@ -200,7 +203,7 @@
   }
   .split {
     display: grid;
-    grid-template-columns: clamp(340px, 30%, 400px) minmax(0, 1fr);
+    grid-template-columns: clamp(360px, 30%, 420px) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     flex: 1;
     min-height: 0;
@@ -654,8 +657,8 @@
 
   /* 왼쪽 막대: 로고 아래 선, 메뉴 단추를 크게 · 띄워서, 아래 계정은 카드로 (위아래 무게를 맞춤) */
   .phone:has(> .bottom) > .top > .brand-row {
-    padding: 28px 22px 22px;
-    border-bottom: 1px solid var(--pc-line, var(--ios-hairline));
+    padding: 28px 24px 20px;
+    border-bottom: 0; /* 가로선은 대화방 머리줄과 높이가 달라 어긋나 보여 막대에는 두지 않는다 */
   }
   .phone > .bottom {
     gap: 6px;
@@ -907,5 +910,42 @@
   .page-panel > ul > li,
   .page-panel > ul.line-list > li + li {
     border-top: 0;
+  }
+
+  /* 대화방 칸: 머리줄 · 입력줄이 칸 양끝까지 같은 선, 머리줄은 위에 붙어 있게.
+     (옛 CSS 의 0.5px 진한 선 · 안쪽 20px 에서 끊기던 선을 --pc-line 하나로) */
+  .split-detail:has(> .chat-screen) {
+    padding: 0;
+  }
+  .split-detail > .chat-screen > .chat-bar {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 14px var(--sp-6);
+    background: var(--surface);
+    border-bottom: 1px solid var(--pc-line);
+  }
+  .split-detail > .chat-screen > :not(.chat-bar):not(.chat-compose) {
+    margin-left: var(--sp-6);
+    margin-right: var(--sp-6);
+  }
+  .split-detail > .chat-screen > .chat-log {
+    padding-top: var(--sp-5);
+  }
+  .split-detail > .chat-screen > .chat-compose {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    margin: 0;
+    padding-left: var(--sp-6);
+    padding-right: var(--sp-6);
+    border-top: 1px solid var(--pc-line);
+  }
+  .split-detail .composer-field {
+    border-color: #d3d7df;
+  }
+  .split-detail .composer-field:focus-within {
+    border-color: var(--primary);
   }
 }
