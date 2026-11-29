@@ -1402,4 +1402,10 @@
     width: 18px;
     height: 18px;
   }
+
+  /* 글쓰기: 가운데 정렬 대신 막대 쪽으로 붙여서 (왼쪽 여백 40px, 폭은 그대로 최대 1200px) */
+  .phone:has(> .bottom) > .content:has(.compose-home) {
+    padding-left: var(--page-x);
+    padding-right: max(var(--page-x), calc(100% - 1200px - var(--page-x)));
+  }
 }
