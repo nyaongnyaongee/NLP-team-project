@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { listStartable, startConversation } from '../../api/conversations'
 import { sendMessage } from '../../api/messages'
@@ -9,26 +9,35 @@ import AddChild from '../chat/AddChild'
 import { useResource } from '../chat/useResource'
 import ScenarioCard from '../demo/ScenarioCard'
 import { PICK, findScenario, loadScenarioId, saveScenarioId } from '../demo/scenarios'
+import { CalendarIcon, ChatIcon, ClockIcon, FlagIcon } from '../../components/icons'
 
 const NONE: Startable[] = []
 const MAX = 2000
 
 // 「자주 쓰는 글」: 누르면 입력칸에 틀이 채워지고 첫 빈칸(○ 또는 (…))이 선택된다. {child} = 고른 자녀 이름
-const TEMPLATES: { label: string; text: string }[] = [
+const TEMPLATES: { label: string; hint: string; icon: ReactNode; text: string }[] = [
   {
     label: '결석',
+    hint: '날짜와 사유를 알려요',
+    icon: <CalendarIcon />,
     text: '선생님 안녕하세요. {child}가 ○월 ○일에 (사유) 때문에 결석하려고 합니다.',
   },
   {
     label: '조퇴 · 지각',
+    hint: '시간과 데리러 갈 때를 알려요',
+    icon: <ClockIcon />,
     text: '선생님 안녕하세요. {child}가 ○월 ○일 ○시에 (사유)로 조퇴하려고 합니다. ○시쯤 데리러 가겠습니다.',
   },
   {
     label: '체험학습 신청',
+    hint: '기간과 신청서 내는 날을 물어요',
+    icon: <FlagIcon />,
     text: '선생님 안녕하세요. ○월 ○일부터 ○일까지 (사유)로 {child} 교외체험학습을 신청하려고 합니다. 신청서는 언제까지 내면 될까요?',
   },
   {
     label: '상담 요청',
+    hint: '상담할 내용과 시간을 여쭤요',
+    icon: <ChatIcon />,
     text: '선생님 안녕하세요. {child} (상담할 내용) 때문에 상담을 받고 싶습니다. 편하신 시간을 알려 주시면 맞추겠습니다.',
   },
 ]
@@ -177,8 +186,14 @@ export default function ParentCompose() {
               {showTemplates && (
                 <div className="example-chips">
                   {TEMPLATES.map((t) => (
-                    <button key={t.label} type="button" onClick={() => applyTemplate(t.text)}>
-                      {t.label}
+                    // 휴대폰은 이름만 (아이콘 · 설명은 CSS 로 숨김), PC 는 아이콘 · 이름 · 설명 · › 한 줄
+                    <button key={t.label} type="button" className="template-item" onClick={() => applyTemplate(t.text)}>
+                      <span className="template-ico" aria-hidden="true">{t.icon}</span>
+                      <span className="template-text">
+                        <b>{t.label}</b>
+                        <small>{t.hint}</small>
+                      </span>
+                      <span className="template-arrow" aria-hidden="true">›</span>
                     </button>
                   ))}
                 </div>

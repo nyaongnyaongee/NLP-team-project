@@ -269,3 +269,13 @@
 .who-role::after {
   content: ' · ';
 }
+
+/* 자주 쓰는 글: 휴대폰은 이름만 (아이콘 · 설명 · › 는 PC 에서만, desktop.css) */
+.example-chips .template-ico,
+.example-chips .template-text small,
+.example-chips .template-arrow {
+  display: none;
+}
+.example-chips .template-text b {
+  font-weight: inherit;
+}

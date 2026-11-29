@@ -100,3 +100,19 @@ export const InboxIcon = () => (
     <path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z" />
   </Icon>
 )
+
+// 시계: 자주 쓰는 글 「조퇴 · 지각」
+export const ClockIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Icon>
+)
+
+// 깃발: 자주 쓰는 글 「체험학습 신청」
+export const FlagIcon = () => (
+  <Icon>
+    <path d="M5 21V4" />
+    <path d="M5 4h11l-2 4 2 4H5" />
+  </Icon>
+)
