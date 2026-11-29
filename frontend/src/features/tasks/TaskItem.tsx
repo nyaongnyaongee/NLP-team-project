@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/client'
 import { deleteTask, updateTask, type TaskPatch } from '../../api/tasks'
 import type { Task } from '../../api/types'
-import { formatDate, formatTimeOfDay, fromDateInput, NO_DUE, toDateInput } from './formatDate'
+import { formatDate, formatTimeOfDay, fromDateInput, NO_DUE, toDateInput, toTimeInput } from './formatDate'
 
 // candidate: 종료된 대화의 후보, todo: 할 일 탭, event: 캘린더 탭 (데모의 .candidate, .todo, .agenda 모양)
 export type TaskVariant = 'candidate' | 'todo' | 'event'
@@ -24,6 +24,7 @@ export default function TaskItem({
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(task.title)
   const [date, setDate] = useState(toDateInput(task.due_at))
+  const [time, setTime] = useState(toTimeInput(task.due_at))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const busyRef = useRef(false) // 연타로 같은 요청이 두 번 나가는 것을 막는다
@@ -62,6 +63,7 @@ export default function TaskItem({
   function startEdit() {
     setTitle(task.title)
     setDate(toDateInput(task.due_at))
+    setTime(toTimeInput(task.due_at))
     setError(null)
     setEditing(true)
   }
@@ -75,8 +77,8 @@ export default function TaskItem({
     }
     const body: TaskPatch = {}
     if (nextTitle !== task.title) body.title = nextTitle
-    // 날짜를 바꾼 경우에만 보낸다: 그대로 두면 서버에 있는 시각(00:00 이 아닌 경우)을 지우지 않는다.
-    if (date !== toDateInput(task.due_at)) body.due_at = fromDateInput(date)
+    // 날짜나 시각을 바꾼 경우에만 보낸다. 날짜를 지우면 시각도 함께 지워진다.
+    if (date !== toDateInput(task.due_at) || time !== toTimeInput(task.due_at)) body.due_at = fromDateInput(date, time)
     if (Object.keys(body).length === 0) {
       setEditing(false)
       return
@@ -99,8 +101,22 @@ export default function TaskItem({
             maxLength={MAX_TITLE}
             onChange={(e) => setTitle(e.target.value)}
           />
-          <label className="editor-label" htmlFor={`task-date-${task.id}`}>날짜</label>
-          <input id={`task-date-${task.id}`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <div className="form-row">
+            <div>
+              <label className="editor-label" htmlFor={`task-date-${task.id}`}>날짜</label>
+              <input id={`task-date-${task.id}`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </div>
+            <div>
+              <label className="editor-label" htmlFor={`task-time-${task.id}`}>시각 (선택)</label>
+              <input
+                id={`task-time-${task.id}`}
+                type="time"
+                value={time}
+                disabled={date === ''}
+                onChange={(e) => setTime(e.target.value)}
+              />
+            </div>
+          </div>
           {error && <p className="alert" role="alert">{error}</p>}
           <div className="form-actions">
             <button

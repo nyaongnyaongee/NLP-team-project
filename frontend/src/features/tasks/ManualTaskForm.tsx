@@ -11,16 +11,25 @@ export default function ManualTaskForm<T>({
   onSubmit,
   onCancel,
   onAdded,
+  initialDate,
+  card = false,
 }: {
   kind: 'todo' | 'event'
   onSubmit: (input: ManualTaskInput) => Promise<T>
   onCancel: () => void
   onAdded: (created: T) => void
+  initialDate?: string | null // 캘린더에서 고른 날 "YYYY-MM-DD". 폼이 열린 채 다른 날을 고르면 날짜도 따라 바뀐다
+  card?: boolean // 캘린더 옆 칸에 넣는 카드 모양 (제목 줄 + 작은 입력창, design/calendar.css)
 }) {
   const isEvent = kind === 'event'
   const word = isEvent ? '일정' : '할 일'
   const [title, setTitle] = useState('')
-  const [date, setDate] = useState(() => (isEvent ? (kstDateKey(new Date()) ?? '') : ''))
+  const [date, setDate] = useState(() => initialDate ?? (isEvent ? (kstDateKey(new Date()) ?? '') : ''))
+  const [prevInitial, setPrevInitial] = useState(initialDate)
+  if (initialDate !== prevInitial) {
+    setPrevInitial(initialDate)
+    if (initialDate) setDate(initialDate)
+  }
   const [time, setTime] = useState('')
   const [shared, setShared] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -33,7 +42,7 @@ export default function ManualTaskForm<T>({
       return
     }
     // 시각을 비우면 그날 00:00 (화면에는 「종일」). 날짜를 비우면 기한 없음
-    const dueAt = date === '' ? null : time === '' ? fromDateInput(date) : `${date}T${time}:00+09:00`
+    const dueAt = fromDateInput(date, time)
     setBusy(true)
     setError(null)
     try {
@@ -45,7 +54,8 @@ export default function ManualTaskForm<T>({
   }
 
   return (
-    <form className="manual-form" onSubmit={(e) => void submit(e)} ref={revealRef}>
+    <form className={card ? 'manual-form manual-card' : 'manual-form'} onSubmit={(e) => void submit(e)} ref={revealRef}>
+      {card && <b className="manual-card-title">새 {word}</b>}
       <label className="editor-label" htmlFor={`${kind}-title`}>{word}</label>
       <input
         id={`${kind}-title`}

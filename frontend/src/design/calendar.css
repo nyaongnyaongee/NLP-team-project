@@ -243,3 +243,77 @@
     margin-top: var(--sp-6);
   }
 }
+
+/* 일정 추가 폼 (CalendarTab → MonthCalendar aside): 휴대폰은 달력 아래 카드, PC 는 오른쪽 칸 안 */
+.manual-card {
+  margin: 0;
+  padding: var(--sp-4);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: var(--ios-shadow);
+}
+.manual-card-title {
+  display: block;
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-title-3);
+  font-weight: 700;
+  color: var(--text-1);
+}
+.manual-card .editor-label {
+  margin: var(--sp-3) 0 6px;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.manual-card input:not([type='checkbox']) {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--r-m);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+.manual-card .form-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+.manual-card .share-check {
+  min-height: 0;
+  margin-top: var(--sp-3);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.manual-card .share-check input {
+  width: 18px;
+  height: 18px;
+}
+.manual-card .form-actions {
+  grid-template-columns: 1fr 1.6fr;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+.manual-card .form-actions button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--r-m);
+  font-size: var(--fs-body);
+}
+
+@media screen and (min-width: 1024px) and (min-height: 500px) {
+  /* 달력 화면은 위 여백을 줄여 달력을 더 크게 */
+  .phone:has(> .bottom) > .content:has(.mcal) {
+    padding-top: 20px;
+  }
+  .content:has(.mcal) .tool-heading {
+    margin-bottom: var(--sp-3);
+  }
+  /* 오른쪽 칸 자체가 카드라 폼은 그림자 없이 칸에 그대로 */
+  .mcal-side > .manual-card {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* 칸이 좁아(약 300px) 날짜 · 시각을 세로로 */
+  .mcal-side > .manual-card .form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
