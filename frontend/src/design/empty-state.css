@@ -38,7 +38,7 @@
   padding: 12px 14px;
   border-radius: var(--r-m);
   background: var(--surface-sub);
-  border: 0.5px solid var(--ios-hairline);
+  border: 1px solid var(--pc-line, var(--ios-hairline));
 }
 .empty-ghost-row i {
   flex: none;
