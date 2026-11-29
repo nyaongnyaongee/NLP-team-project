@@ -264,3 +264,8 @@
   font-size: var(--fs-title-2);
   font-weight: 700;
 }
+
+/* 「교사 전용 · 김민지 선생님」 (AppShell 이 역할 · 이름을 나눠 그린다. PC 막대에서는 desktop.css 가 두 줄로) */
+.who-role::after {
+  content: ' · ';
+}

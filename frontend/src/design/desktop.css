@@ -30,6 +30,7 @@
   /* PC CSS 가 실제로 적용됐다는 표시. components/useIsDesktop.ts 가 읽는다 */
   :root {
     --ieum-layout: desktop;
+    --pc-line: #e6e8ee; /* PC 의 모든 구분선 (막대 경계 · 목록 줄 · 칸 경계) 한 가지 */
     --side-w: 232px;
     --page-x: 40px;
   }
@@ -65,7 +66,7 @@
     background: linear-gradient(
       90deg,
       var(--surface) calc(var(--side-w) - 1px),
-      var(--ios-hairline) calc(var(--side-w) - 1px) var(--side-w),
+      var(--pc-line) calc(var(--side-w) - 1px) var(--side-w),
       var(--background) var(--side-w)
     );
   }
@@ -102,7 +103,7 @@
     gap: var(--sp-2);
     margin: 0;
     padding: 14px 16px 18px;
-    border-top: 0.5px solid var(--ios-hairline);
+    border-top: 1px solid var(--pc-line, var(--ios-hairline));
   }
   .phone:has(> .bottom) > .top .who {
     flex: 1 0 100%;
@@ -219,7 +220,7 @@
   .split-list {
     padding-left: var(--sp-6);
     padding-right: var(--sp-5);
-    border-right: 0.5px solid var(--ios-hairline);
+    border-right: 1px solid var(--pc-line, var(--ios-hairline));
     background: var(--surface-sub);
   }
   .split-detail {
@@ -404,7 +405,7 @@
     box-shadow: none;
     background: transparent;
     border: 0;
-    border-bottom: 0.5px solid var(--ios-hairline);
+    border-bottom: 1px solid var(--pc-line, var(--ios-hairline));
   }
   .page-panel > ul.plain-list > li.todo {
     padding: var(--sp-4) var(--sp-5);
@@ -489,7 +490,7 @@
     margin-top: var(--sp-5);
     padding: var(--sp-5) 0 0;
     border: 0;
-    border-top: 0.5px solid var(--ios-hairline);
+    border-top: 1px solid var(--pc-line, var(--ios-hairline));
     border-radius: 0;
     background: none;
     box-shadow: none;
@@ -640,7 +641,7 @@
   }
   .complaint-detail .case-col-evidence {
     padding-left: var(--sp-6);
-    border-left: 0.5px solid var(--ios-hairline);
+    border-left: 1px solid var(--pc-line, var(--ios-hairline));
   }
 
   /* 두 칸 격자 안에서도 「공지 / 자주 묻는 질문」 · 「할 일 / 캘린더」 탭은 글자 폭만 */
@@ -654,7 +655,7 @@
   /* 왼쪽 막대: 로고 아래 선, 메뉴 단추를 크게 · 띄워서, 아래 계정은 카드로 (위아래 무게를 맞춤) */
   .phone:has(> .bottom) > .top > .brand-row {
     padding: 28px 22px 22px;
-    border-bottom: 0.5px solid var(--ios-hairline);
+    border-bottom: 1px solid var(--pc-line, var(--ios-hairline));
   }
   .phone > .bottom {
     gap: 6px;
@@ -689,14 +690,32 @@
     border: 0;
     border-radius: 14px;
     background: var(--surface-sub);
-    box-shadow: inset 0 0 0 0.5px var(--ios-hairline);
+    box-shadow: inset 0 0 0 1px var(--pc-line, var(--ios-hairline));
   }
   .phone:has(> .bottom) > .top .who {
-    font-size: var(--fs-label);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    white-space: normal;
+    line-height: 1.35;
+  }
+  .phone:has(> .bottom) > .top .who-name {
+    order: -1;
+    font-size: var(--fs-title-3);
     font-weight: 700;
     color: var(--text-1);
-    white-space: normal;
-    line-height: 1.4;
+  }
+  .phone:has(> .bottom) > .top .who-role {
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .phone:has(> .bottom) > .top .who-role::after {
+    content: none;
+  }
+  .phone:has(> .bottom) > .top > .topline {
+    padding: var(--sp-4);
+    gap: 10px;
   }
 
   /* 대화 목록 칸 (교사 · 학부모): 폰식 카드 대신 흰 칸에 줄로 나뉜 목록 */
@@ -728,7 +747,7 @@
     gap: 10px;
     border-radius: var(--r-m);
     box-shadow: none;
-    border: 0.5px solid var(--ios-hairline);
+    border: 1px solid var(--pc-line, var(--ios-hairline));
     background: var(--surface-sub);
   }
   .split-list .stat-strip .stat-icon {
@@ -749,7 +768,7 @@
   }
   .split-list:has(.conv-list) .conv-list {
     margin: 0;
-    border-top: 0.5px solid var(--ios-hairline);
+    border-top: 1px solid var(--pc-line, var(--ios-hairline));
     border-radius: 0;
     background: transparent;
     box-shadow: none;
@@ -769,7 +788,7 @@
   .split-list .conv-list .row.row-card {
     padding: 14px var(--sp-5);
     border: 0;
-    border-bottom: 0.5px solid var(--ios-hairline);
+    border-bottom: 1px solid var(--pc-line, var(--ios-hairline));
   }
   .split-list .conv-list .row.row-card:hover {
     background: var(--row-hover);
@@ -816,60 +835,77 @@
     font-size: var(--fs-title-3);
   }
 
-  /* 공지 목록 줄: 크게 — 제목 · 본문 3줄 미리보기 · 정보, 단추는 오른쪽 */
-  .page-panel > .notice-card {
+  /* 공지 목록: 판 안에 세로 카드를 폭에 맞춰 여러 칸 (한 줄이 가로로 길게 늘어나지 않게) */
+  .page-panel:has(> .notice-card) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: var(--sp-6);
-    padding: var(--sp-6) 28px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    align-content: start;
+    gap: var(--sp-4);
+    padding: var(--sp-5);
+  }
+  .page-panel > .notice-card,
+  .page-panel > .notice-card:hover {
+    display: flex;
+    flex-direction: column;
+    min-height: 230px;
+    padding: var(--sp-5);
+    border: 1px solid var(--pc-line);
+    border-radius: var(--r-l);
+    background: var(--surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .page-panel > .notice-card:hover {
+    border-color: var(--tint-border);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   }
   .page-panel > .notice-card > .notice-link {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: var(--sp-2);
     padding: 0;
     min-width: 0;
   }
   .page-panel > .notice-card h3 {
-    margin: 4px 0 0;
-    font-size: var(--fs-title-2);
+    margin: 2px 0 0;
+    font-size: var(--fs-title-3);
     font-weight: 700;
-    line-height: 1.4;
+    line-height: 1.45;
     color: var(--text-1);
   }
   .page-panel > .notice-card .notice-link > p {
     margin: 0;
-    max-width: 60em;
-    font-size: var(--fs-body-s);
+    font-size: var(--fs-label);
     line-height: 1.7;
     color: var(--text-2);
     white-space: normal;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 4;
     overflow: hidden;
   }
   .page-panel > .notice-card .notice-link > small {
-    margin-top: 2px;
+    margin-top: auto;
+    padding-top: var(--sp-2);
     font-size: var(--fs-caption);
     color: var(--text-3);
   }
   .page-panel > .notice-card > .nr-actions,
   .page-panel > .notice-card > .notice-foot {
     display: flex;
-    flex-direction: column;
+    justify-content: flex-end;
     gap: var(--sp-2);
-    margin: 0;
-    padding: 0;
+    margin: var(--sp-4) 0 0;
+    padding: var(--sp-3) 0 0;
     border: 0;
+    border-top: 1px solid var(--pc-line);
   }
-  .page-panel > .notice-card > .nr-actions .nr-btn {
-    min-width: 88px;
-    justify-content: center;
-  }
-  .page-panel > .notice-card > .alert {
-    grid-column: 1 / -1;
+
+  /* 옛 CSS 의 「줄 사이 위쪽 선」(li + li)이 새 줄 선과 겹쳐 두 겹 · 다른 색으로 보이던 것 */
+  .split-list .conv-list > li,
+  .page-panel > ul > li,
+  .page-panel > ul.line-list > li + li {
+    border-top: 0;
   }
 }
