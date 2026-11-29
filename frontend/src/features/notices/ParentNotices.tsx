@@ -41,6 +41,7 @@ export default function ParentNotices() {
               </div>
               {loading && <p className="loading">불러오는 중</p>}
               {error && <p className="alert" role="alert">{error}</p>}
+              <div className="page-panel">
               {!loading && !error && notices.length === 0 && <EmptyState icon={<NoticeIcon />} title="아직 올라온 공지가 없어요" ghost={2}>
                   선생님이 공지를 올리면 여기에 모이고, 알림으로도 알려 드려요.
                 </EmptyState>}
@@ -65,6 +66,7 @@ export default function ParentNotices() {
                   </div>
                 </article>
               ))}
+              </div>
             </div>
           }
         />
@@ -93,10 +95,15 @@ function ParentNoticeDetail({ notices, loading }: { notices: Notice[]; loading: 
         ‹ 공지사항
       </Link>
       {notice ? (
-        <>
-          <NoticeView notice={notice} />
-          <NoticeComments noticeId={notice.id} />
-        </>
+        // PC: 왼쪽 공지 판 | 오른쪽 댓글 판. 휴대폰은 위아래 (notice-split 은 display: contents)
+        <div className="notice-split">
+          <div className="notice-split-main">
+            <NoticeView notice={notice} />
+          </div>
+          <div className="notice-split-side">
+            <NoticeComments noticeId={notice.id} />
+          </div>
+        </div>
       ) : <p className="alert" role="alert">찾을 수 없습니다</p>}
     </div>
   )

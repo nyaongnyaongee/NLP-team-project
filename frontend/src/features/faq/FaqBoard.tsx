@@ -78,6 +78,7 @@ export default function FaqBoard({ editable }: { editable: boolean }) {
       {!loaded && !error && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
       {actionError && <p className="alert" role="alert">{actionError}</p>}
+      <div className="page-panel">
       {loaded && data.length === 0 && !adding && (
         <EmptyState
           icon={<QuestionIcon />}
@@ -127,6 +128,7 @@ export default function FaqBoard({ editable }: { editable: boolean }) {
           </details>
         ),
       )}
+      </div>
     </div>
   )
 }

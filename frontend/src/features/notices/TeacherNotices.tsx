@@ -55,6 +55,7 @@ export default function TeacherNotices() {
               </div>
               {loading && <p className="loading">불러오는 중</p>}
               {error && <p className="alert" role="alert">{error}</p>}
+              <div className="page-panel">
               {!loading && !error && data.length === 0 && <EmptyState
                   icon={<NoticeIcon />}
                   title="아직 올린 공지가 없어요"
@@ -72,6 +73,7 @@ export default function TeacherNotices() {
                   onConflict={onConflict}
                 />
               ))}
+              </div>
             </div>
           }
         />
@@ -145,15 +147,22 @@ function NoticeDetail({
     )
   }
   return (
-    <>
-      <NoticeEditor
-        key={notice.id}
-        notice={notice}
-        onSaved={onSaved}
-        onCancel={() => navigate(BASE)}
-        onConflict={onConflict}
-      />
-      {notice.status === 'sent' && <NoticeComments noticeId={notice.id} />}
-    </>
+    // PC: 왼쪽 공지(수정) 판 | 오른쪽 댓글 판. 휴대폰은 위아래 (notice-split 은 display: contents)
+    <div className="notice-split">
+      <div className="notice-split-main">
+        <NoticeEditor
+          key={notice.id}
+          notice={notice}
+          onSaved={onSaved}
+          onCancel={() => navigate(BASE)}
+          onConflict={onConflict}
+        />
+      </div>
+      {notice.status === 'sent' && (
+        <div className="notice-split-side">
+          <NoticeComments noticeId={notice.id} />
+        </div>
+      )}
+    </div>
   )
 }
