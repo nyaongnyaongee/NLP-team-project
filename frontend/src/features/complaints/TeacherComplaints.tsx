@@ -92,9 +92,12 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
 
   return (
     <section className="complaint-page teacher-complaints">
+      <div className="eyebrow">COMPLAINT HANDOFF</div>
+      <h2>민원 이관</h2>
+      <p className="sub">말투 정제를 넘어 부당한 요구로 느껴진 대화를 민원담당자에게 전달할 수 있습니다.</p>
       <div className="teacher-support-entry">
         <div className="teacher-support-heading">
-          <h2>담당자와의 채팅</h2>
+          <h3>담당자와의 채팅</h3>
           {unreadChats > 0 && <span className="badge complaint-unread-badge" aria-label={`새 메시지 ${unreadChats}개`}>{unreadChats > 99 ? '99+' : unreadChats}</span>}
         </div>
         <p className="sub">민원담당자에게서 온 메시지를 확인하고 답장할 수 있습니다.</p>
@@ -114,9 +117,6 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
           ))}
         </div>
       </div>
-      <div className="eyebrow">COMPLAINT HANDOFF</div>
-      <h2>민원 이관</h2>
-      <p className="sub">말투 정제를 넘어 부당한 요구로 느껴진 대화를 민원담당자에게 전달할 수 있습니다.</p>
       <div className="report-policy">
         <b>선택한 대화의 원문도 담당자에게 전달됩니다.</b>
         <p>교사에게는 정제되어 보였던 학부모 메시지도 담당자는 원문과 함께 확인합니다. 신청 사유와 대화 내용을 토대로 AI가 근거 보고서를 작성합니다.</p>

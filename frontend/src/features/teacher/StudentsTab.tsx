@@ -85,8 +85,9 @@ function StudentList({
     <section>
       <div className="eyebrow">MY CLASS</div>
       <div className="tool-heading">
-        <h2>우리 반 학생</h2>
-        <span className="muted">{students.length}명</span>
+        <h2>
+          우리 반 학생 <span className="count">{students.length}</span>
+        </h2>
       </div>
       <InviteCard />
       <div className="search-row">

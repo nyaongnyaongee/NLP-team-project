@@ -33,9 +33,10 @@ export default function ParentNotices() {
               <BoardTabs base={BASE} active="notice" />
               <div className="eyebrow">CLASS NOTICE BOARD</div>
               <div className="notice-heading">
-                <h2>공지사항</h2>
+                <h2>
+                  공지사항 <span className="count">{notices.length}</span>
+                </h2>
               </div>
-              <p className="sub">{notices.length}개</p>
               {loading && <p className="loading">불러오는 중</p>}
               {error && <p className="alert" role="alert">{error}</p>}
               {!loading && !error && notices.length === 0 && <div className="empty">게시된 공지가 없어요</div>}

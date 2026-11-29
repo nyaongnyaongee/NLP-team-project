@@ -44,12 +44,13 @@ export default function TeacherNotices() {
               <BoardTabs base={BASE} active="notice" />
               <div className="eyebrow">CLASS NOTICE BOARD</div>
               <div className="notice-heading">
-                <h2>공지사항</h2>
+                <h2>
+                  공지사항 <span className="count">{data.length}</span>
+                </h2>
                 <Link className="notice-create" to={`${BASE}/new`}>
                   ＋ 공지 작성
                 </Link>
               </div>
-              <p className="sub">{data.length}개</p>
               {loading && <p className="loading">불러오는 중</p>}
               {error && <p className="alert" role="alert">{error}</p>}
               {!loading && !error && data.length === 0 && <div className="empty">작성한 공지가 없어요</div>}

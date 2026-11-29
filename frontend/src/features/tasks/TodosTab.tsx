@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createTodo } from '../../api/tasks'
 import ManualTaskForm from './ManualTaskForm'
+import PlanTabs from './PlanTabs'
 import TaskItem from './TaskItem'
 import { useTaskList } from './useTaskList'
 
@@ -12,9 +13,12 @@ export default function TodosTab() {
 
   return (
     <section>
+      <PlanTabs active="todos" />
       <div className="eyebrow">MY TO-DO LIST</div>
       <div className="tool-heading">
-        <h2>할 일</h2>
+        <h2>
+          할 일 {!loading && !error && <span className="count">{remaining}</span>}
+        </h2>
         {!adding && (
           <button type="button" className="manual-add" onClick={() => setAdding(true)}>
             ＋ 할 일 추가
@@ -32,7 +36,6 @@ export default function TodosTab() {
           }}
         />
       )}
-      {!loading && !error && <p className="sub">미완료 {remaining}개</p>}
       {loading && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
       {!loading && !error && tasks.length === 0 && (

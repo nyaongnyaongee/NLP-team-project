@@ -180,20 +180,27 @@ export default function ParentCompose() {
               )}
             </>
           )}
-          <textarea
-            ref={textRef}
-            className="compose-text"
-            value={text}
-            maxLength={MAX}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="선생님께 전달할 내용을 적어주세요."
-            aria-label={`${picked.teacher_name} 선생님께 보낼 메시지`}
-          />
+          {/* 입력칸 · 글자 수 · 전송을 카드 하나로 */}
+          <div className="compose-box">
+            <textarea
+              ref={textRef}
+              className="compose-text"
+              value={text}
+              maxLength={MAX}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="선생님께 전달할 내용을 적어주세요."
+              aria-label={`${picked.teacher_name} 선생님께 보낼 메시지`}
+            />
+            <div className="compose-foot">
+              <span className="char-count">
+                {text.length} / {MAX}
+              </span>
+              <button type="button" className="primary send-big" onClick={() => void onSend()} disabled={busy || text.trim() === ''}>
+                {busy ? (<><span className="spinner" />보내는 중</>) : '보내기'}
+              </button>
+            </div>
+          </div>
           {sendError && <p className="alert" role="alert">{sendError}</p>}
-          <button type="button" className="primary send-big" onClick={() => void onSend()} disabled={busy || text.trim() === ''}>
-            {busy ? (<><span className="spinner" />보내는 중</>) : '메시지 전송 ↑'}
-          </button>
-          <p className="char-count">{text.length}자</p>
         </>
       )}
     </section>
