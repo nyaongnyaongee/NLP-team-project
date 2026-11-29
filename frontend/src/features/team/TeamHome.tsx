@@ -87,10 +87,16 @@ function TeamApplications() {
 }
 
 function EvidenceReference({ evidence, children }: { evidence: ComplaintEvidence; children?: ReactNode }) {
-  return <li><a href={`#complaint-message-${evidence.message_id}`} onClick={() => {
+  return <li><a href={`#complaint-message-${evidence.message_id}`} onClick={(e) => {
     const message = document.getElementById(`complaint-message-${evidence.message_id}`)
-    const thread = message?.closest('details')
+    if (!message) return
+    // 주소의 #… 로 이동하면 방문 기록이 하나 더 쌓여, 다른 신청서로 옮긴 뒤 뒤로 가기가 이전 신청서로 간다. 그래서 직접 스크롤한다
+    e.preventDefault()
+    const thread = message.closest('details')
     if (thread instanceof HTMLDetailsElement) thread.open = true
+    message.scrollIntoView({ block: 'start' }) // 위 여백은 .report-message 의 scroll-margin-top
+    message.tabIndex = -1 // 키보드 · 화면 낭독기가 옮겨 간 글에서 이어 가게
+    message.focus({ preventScroll: true })
   }}>
     대화 #{evidence.conversation_id} · 메시지 #{evidence.message_id} · {formatTime(evidence.at)} ↗
   </a><p>“{evidence.quote}”</p>{children}</li>
