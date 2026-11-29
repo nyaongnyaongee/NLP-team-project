@@ -1148,22 +1148,81 @@
     border-radius: 12px;
   }
 
-  /* 글쓰기: 자주 쓰는 글 · 자녀 추가도 같은 단추 모양 */
-  .compose-home .example-chips button {
-    min-height: 40px;
-    border: 1px solid #d3d7df;
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--text-1);
-    font-weight: 500;
-  }
-  .compose-home .example-chips button:hover {
-    border-color: var(--primary);
-    color: var(--primary-strong);
-    background: var(--surface);
-  }
   .compose-home .teacher-card {
     border-radius: 12px;
     border: 1px solid var(--tint-border);
+  }
+
+  /* 자주 쓰는 글: 흰 목록 카드 하나, 한 줄 = [아이콘 · 이름 / 설명 · ›] */
+  .compose-home .example-chips {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 4px;
+    border: 1px solid var(--pc-line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .compose-home .example-chips button.template-item {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    min-height: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-1);
+    text-align: left;
+    white-space: normal;
+    font-size: var(--fs-label);
+  }
+  .compose-home .example-chips button.template-item:hover {
+    background: var(--surface-sub);
+    color: var(--text-1);
+  }
+  .compose-home .example-chips button.template-item + button.template-item {
+    border-top: 1px solid var(--pc-line);
+    border-radius: 0 0 8px 8px;
+  }
+  .compose-home .template-ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--tint);
+    color: var(--primary);
+  }
+  .compose-home .template-ico svg {
+    width: 18px;
+    height: 18px;
+  }
+  .compose-home .template-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .compose-home .template-text b {
+    font-size: var(--fs-body-s);
+    font-weight: 600;
+  }
+  .compose-home .template-text small {
+    display: block;
+    font-size: var(--fs-caption);
+    color: var(--text-2);
+  }
+  .compose-home .template-arrow {
+    display: block;
+    flex: none;
+    font-size: 20px;
+    color: var(--text-3);
+  }
+  .compose-home .example-chips button.template-item:hover .template-arrow {
+    color: var(--primary);
   }
 }
