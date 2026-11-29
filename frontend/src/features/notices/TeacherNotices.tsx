@@ -45,7 +45,7 @@ export default function TeacherNotices() {
               <div className="eyebrow">CLASS NOTICE BOARD</div>
               <div className="notice-heading">
                 <h2>
-                  공지사항 <span className="count">{data.length}</span>
+                  우리 반 공지사항 <span className="count">{data.length}</span>
                 </h2>
                 <Link className="notice-create" to={`${BASE}/new`}>
                   ＋ 공지 작성
