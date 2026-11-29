@@ -189,10 +189,10 @@ ul.conv-list:empty {
 .conv-list .row-open {
   padding-right: 28px;
 }
-.conv-list .swipe-actions {
-  padding: 2px 6px 2px var(--sp-2);
-}
 
+.conv-list .row-open:has(.row-unread) {
+  padding-right: 44px;
+}
 .conv-list .row-open:has(.unread) .row-title b {
   font-weight: 700;
 }
@@ -200,7 +200,10 @@ ul.conv-list:empty {
 .conv-list .swipe-action {
   min-height: var(--touch);
 }
-
-.conv-list .swipe-actions:not(:empty) {
-  gap: 2px;
+/* 열린 줄의 ✕ 는 키보드로 왔을 때만 보인다 (손가락 · 마우스는 줄 본문 · 바깥을 누르거나 오른쪽으로 밀어 닫는다) */
+.conv-list .row-close:not(:focus-visible) {
+  opacity: 0;
+}
+.conv-list .row-card:has(.row-close) .row-open {
+  cursor: default;
 }

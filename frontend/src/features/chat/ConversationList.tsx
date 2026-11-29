@@ -46,11 +46,6 @@ export default function ConversationList({
       <button type="button" className="row-open" aria-current={c.id === selectedId ? 'true' : undefined} onClick={() => onSelect(c.id)}>
         <span className="avatar-wrap">
           <span className="avatar">{titleOf(c).slice(0, 1)}</span>
-          {c.unread && c.id !== selectedId ? (
-            <span className="unread on-avatar" aria-label={`안 읽은 메시지 ${c.unread}개`}>
-              {c.unread > 99 ? '99+' : c.unread}
-            </span>
-          ) : null}
         </span>
         <span className="row-main">
           <span className="row-title">
@@ -73,6 +68,11 @@ export default function ConversationList({
           ) : null}
           {lastLine(c) !== null && <span className="row-last">{lastLine(c)}</span>}
         </span>
+        {c.unread && c.id !== selectedId ? (
+          <span className="unread row-unread" aria-label={`안 읽은 메시지 ${c.unread}개`}>
+            {c.unread > 99 ? '99+' : c.unread}
+          </span>
+        ) : null}
         <span className="muted row-chevron" aria-hidden="true">
           ›
         </span>

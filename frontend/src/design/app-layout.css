@@ -398,17 +398,24 @@ input.invite-input,
   }
 }
 
-/* 동작 버튼 열: 세로로 쌓고, 확인 단계에서는 누른 버튼 하나가 열 전체를 쓴다 */
+/* 동작 버튼 열: 줄 오른쪽 안쪽에 작은 둥근 네모 버튼을 가로로 (연한 바탕 + 진한 글자). 확인 단계에서는 누른 버튼 하나가 열 전체를 쓴다 */
 .swipe-actions {
-  flex-direction: column;
-  gap: var(--sp-1);
-  padding-left: 6px;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 2px;
+  background: var(--surface);
   transition: width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .swipe-action {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
+  min-width: 0;
+  height: 56px;
+  margin: 0;
+  white-space: nowrap;
 }
 .swipe-label {
   display: flex;
@@ -421,10 +428,10 @@ input.invite-input,
   transition: opacity 220ms ease;
 }
 .swipe-action b {
-  font-size: var(--fs-label);
+  font-size: var(--fs-caption);
 }
 .swipe-action small {
-  font-size: var(--fs-badge);
+  font-size: 11px;
   font-weight: 600;
   opacity: 1;
 }
