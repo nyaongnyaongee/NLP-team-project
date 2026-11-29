@@ -11,6 +11,10 @@
 .split-pane,
 .compose-side,
 .compose-main,
+.page-panel,
+.notice-split,
+.notice-split-main,
+.notice-split-side,
 .tc-col,
 .case-cols,
 .case-col {
@@ -228,10 +232,13 @@
   .split-detail:has(.chat-screen) {
     padding-bottom: 0;
   }
-  /* 대화방은 가운데 900px: 넓은 칸 양끝으로 말풍선이 벌어지지 않게 */
+  /* 대화방은 상세 칸 전체 (빈 칸 안내와 같은 크기). 대신 말풍선 하나는 너무 길지 않게 */
   .split-detail > .chat-screen {
-    max-width: 900px;
-    margin: 0 auto;
+    max-width: none;
+    margin: 0;
+  }
+  .split-detail .chat-bubble {
+    max-width: min(620px, 72%);
   }
   .split-detail:has(> .split-placeholder) {
     display: grid;
@@ -347,73 +354,158 @@
     grid-column: 1 / -1;
   }
 
-  /* ── 카드 목록은 폭에 맞춰 여러 칸: 할 일 · 공지 */
-  section:has(> .tool-heading) > ul.plain-list:has(> li.todo) {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: var(--sp-3);
-    align-items: start;
-  }
-  section:has(> .tool-heading) > ul.plain-list:has(> li.todo) > li {
-    margin: 0;
-  }
-  div:has(> article.notice-card) {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-    gap: var(--sp-4);
-    align-items: start;
-  }
-  div:has(> article.notice-card) > * {
-    grid-column: 1 / -1;
-  }
-  div:has(> article.notice-card) > article.notice-card {
-    grid-column: auto;
-    margin: 0;
-  }
-
-  /* ── 학생 명단: 화면 높이에 맞춤. 초대 코드 · 검색 한 줄, 명단은 폭에 맞춰 여러 칸이고 넘치면 명단 안에서만 스크롤 */
-  .phone > .content:has(> section > .invite-card) {
+  /* ── 흰 판 (page-panel): 할 일 · 공지 · 자주 묻는 질문 · 학생 명단 · 공지 상세가 같은 모양.
+     제목 · 탭 · 단추는 판 위에, 판은 화면 아래 끝까지 차고 넘치면 판 안에서만 스크롤. 판 안의 카드는 줄로 편다 */
+  .phone:has(> .bottom) > .content:has(.page-panel),
+  .phone:has(> .bottom) > .content:has(.notice-split) {
     display: flex;
     flex-direction: column;
     overflow: hidden;
     padding-bottom: var(--sp-6);
   }
-  section:has(> .invite-card) {
+  /* 판(또는 공지 두 칸)을 품은 칸은 모두 세로 flex 로 남는 높이를 넘겨 준다 */
+  .content :is(section, div, form):has(.page-panel, .notice-split) {
+    display: flex;
+    flex-direction: column;
     flex: 1;
     min-height: 0;
+  }
+  .content :is(section, div, form):has(.page-panel, .notice-split) > :not(.page-panel, .notice-split):not(:has(.page-panel, .notice-split)) {
+    flex: none;
+  }
+  .page-panel {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    border-radius: var(--r-l);
+    background: var(--surface);
+    box-shadow: var(--ios-shadow);
+    scrollbar-width: thin;
+  }
+  /* 판이 비었을 때: 빈 화면이 판을 가득 (카드 모양은 판이 대신한다) */
+  .page-panel:has(> .empty-state.page) {
+    display: flex;
+  }
+  .page-panel > .empty-state {
+    flex: 1;
+    margin: 0;
+    min-height: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  /* 판 안의 카드 → 줄 */
+  .page-panel > ul.plain-list > li.todo,
+  .page-panel > .notice-card,
+  .page-panel > .faq-item,
+  .page-panel > ul.line-list > li {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 0.5px solid var(--ios-hairline);
+  }
+  .page-panel > ul.plain-list > li.todo {
+    padding: var(--sp-4) var(--sp-5);
+  }
+  .page-panel > .notice-card {
+    padding: var(--sp-4) var(--sp-5);
+  }
+  .page-panel > .notice-card:hover {
+    background: var(--row-hover);
+  }
+  .page-panel > .faq-item {
+    padding: 0 var(--sp-5);
+  }
+  .page-panel > .faq-editor,
+  .page-panel > form {
+    margin: var(--sp-4) var(--sp-5);
+  }
+
+  /* 학생: 초대 코드 · 검색 한 줄, 판 안 명단은 폭에 맞춰 여러 칸 */
+  .content section:has(> .invite-card) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
     column-gap: var(--sp-4);
     align-items: center;
   }
-  section:has(> .invite-card) > * {
+  .content section:has(> .invite-card) > * {
     grid-column: 1 / -1;
   }
-  section:has(> .invite-card) > .invite-card {
+  .content section:has(> .invite-card) > .invite-card {
     grid-column: 1;
     margin: 0 0 var(--sp-4);
   }
-  section:has(> .invite-card) > .search-row {
+  .content section:has(> .invite-card) > .search-row {
     grid-column: 2;
     margin: 0 0 var(--sp-4);
   }
-  section:has(> .invite-card) > ul.line-list {
+  .content section:has(> .invite-card) > .page-panel {
     align-self: stretch;
-    min-height: 0;
-    overflow-y: auto;
+  }
+  .page-panel > ul.line-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     align-content: start;
-    column-gap: 0;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
   }
-  section:has(> .invite-card) > ul.line-list > li {
-    border-bottom: 0.5px solid var(--ios-hairline);
-  }
-  section:has(> .invite-card) > ul.line-list .student-line {
+
+  /* ── 공지 상세: 왼쪽 공지(학부모 보기 · 교사 수정) 판 | 오른쪽 댓글 판, 둘 다 화면 아래까지 */
+  .notice-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 380px);
+    gap: var(--sp-5);
+    flex: 1;
     min-height: 0;
-    padding-top: 10px;
-    padding-bottom: 10px;
+  }
+  .notice-split:not(:has(> .notice-split-side)) {
+    grid-template-columns: minmax(0, 860px);
+    justify-content: center;
+  }
+  .notice-split-main,
+  .notice-split-side {
+    display: block;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--sp-6);
+    border-radius: var(--r-l);
+    background: var(--surface);
+    box-shadow: var(--ios-shadow);
+    scrollbar-width: thin;
+  }
+  .notice-split-main > .notice-detail-body {
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: 0;
+  }
+  .notice-split-main .notice-content {
+    margin-top: var(--sp-5);
+    padding: var(--sp-5) 0 0;
+    border: 0;
+    border-top: 0.5px solid var(--ios-hairline);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    max-width: 46em;
+    font-size: var(--fs-body);
+    line-height: 1.8;
+  }
+  .notice-split-main textarea {
+    min-height: 320px;
+  }
+  .notice-split-side > .notice-comments {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
   }
 
   /* ── 교사 민원 이관: 화면 높이에 맞춘 세 칸, 화면 자체는 스크롤하지 않는다 (넘치면 그 칸 안에서만)

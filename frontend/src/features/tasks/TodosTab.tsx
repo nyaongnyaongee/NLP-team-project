@@ -40,6 +40,8 @@ export default function TodosTab() {
       )}
       {loading && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
+      <div className="page-panel">
+      {/* PC: 제목 아래 화면 끝까지 차는 흰 판 (안에서만 스크롤). 휴대폰은 display: contents — design/desktop.css */}
       {!loading && !error && tasks.length === 0 && (
         <EmptyState
           icon={<TodoIcon />}
@@ -55,6 +57,7 @@ export default function TodosTab() {
           <TaskItem key={t.id} task={t} variant="todo" onUpdated={replace} onRemoved={remove} />
         ))}
       </ul>
+      </div>
     </section>
   )
 }
