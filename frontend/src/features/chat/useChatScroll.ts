@@ -74,7 +74,12 @@ export function useChatScroll(messages: Message[], isMine: (m: Message) => boole
     if (lastId <= prev) return
     const fresh = messages.filter((m) => m.id > prev)
     const el = scroller()
-    if (fresh.some((m) => isMineRef.current(m)) || (el && distanceFromBottom(el) <= NEAR_BOTTOM)) scrollToBottom()
+    // 여기서는 새 글이 이미 그려졌다. 새 글이 차지한 높이를 빼야 「글이 오기 전에 아래를 보고 있었나」를 알 수 있다
+    // (빼지 않으면 80px 보다 높은 글은 맨 아래에 있어도 따라가지 않는다)
+    const rows = logRef.current?.children
+    const lastOld = rows?.[rows.length - fresh.length - 1]
+    const added = rows && lastOld ? rows[rows.length - 1].getBoundingClientRect().bottom - lastOld.getBoundingClientRect().bottom : 0
+    if (fresh.some((m) => isMineRef.current(m)) || (el && distanceFromBottom(el) - added <= NEAR_BOTTOM)) scrollToBottom()
     else setShowNew(true)
   }, [messages, scrollToBottom])
 
