@@ -1,0 +1,158 @@
+/* 빈 화면 (components/EmptyState.tsx). 휴대폰 · PC 공용, PC 에서는 큰 빈 화면이 남는 높이를 채운다. */
+
+.empty-state {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: var(--sp-3) 0;
+  padding: 36px var(--sp-5);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: var(--ios-shadow);
+  text-align: center;
+  overflow: hidden;
+}
+.empty-state.inline {
+  margin: var(--sp-2) 0;
+  padding: 26px var(--sp-4);
+  background: var(--surface-sub);
+  box-shadow: none;
+}
+
+/* 채워지면 이런 모양이라는 옅은 줄 (아래로 갈수록 사라짐) */
+.empty-ghost {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 440px;
+  margin-bottom: 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 20%, transparent 100%);
+}
+.empty-ghost-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 12px 14px;
+  border-radius: var(--r-m);
+  background: var(--surface-sub);
+  border: 0.5px solid var(--ios-hairline);
+}
+.empty-ghost-row i {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--fill);
+}
+.empty-ghost-row > span {
+  flex: 1;
+  display: grid;
+  gap: 7px;
+}
+.empty-ghost-row em {
+  display: block;
+  width: 72%;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--fill);
+}
+.empty-ghost-row em + em {
+  width: 46%;
+  opacity: 0.7;
+}
+
+.empty-state-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.empty-state-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--sp-4);
+  border-radius: 20px;
+  background: linear-gradient(145deg, var(--tint) 0%, #d6e6fd 100%);
+  color: var(--primary);
+}
+.empty-state-icon svg {
+  width: 30px;
+  height: 30px;
+}
+.empty-state.inline .empty-state-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+}
+.empty-state.inline .empty-state-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.empty-state-title {
+  font-size: var(--fs-title-3);
+  font-weight: 700;
+  color: var(--text-1);
+}
+.empty-state.inline .empty-state-title {
+  font-size: var(--fs-body-s);
+}
+.empty-state-desc {
+  max-width: 30em;
+  margin: 6px 0 0;
+  font-size: var(--fs-label);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.empty-state-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+}
+.empty-state-action .empty-cta,
+.empty-state-action a.empty-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 44px;
+  padding: 0 var(--sp-5);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  color: #fff;
+  font-size: var(--fs-label);
+  font-weight: 700;
+  text-decoration: none;
+}
+.empty-state-action .empty-cta:hover {
+  background: var(--primary-hover);
+}
+
+@media screen and (min-width: 1024px) and (min-height: 500px) {
+  .empty-state.page {
+    min-height: clamp(340px, 58vh, 600px);
+    padding: 48px var(--sp-6);
+  }
+  .empty-state-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 24px;
+  }
+  .empty-state-icon svg {
+    width: 34px;
+    height: 34px;
+  }
+  .empty-state-title {
+    font-size: var(--fs-title-2);
+  }
+  .empty-state-desc {
+    font-size: var(--fs-body-s);
+  }
+}

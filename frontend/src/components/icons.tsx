@@ -83,3 +83,20 @@ export const HeadsetIcon = () => (
     <path d="M19 19v.5a2.5 2.5 0 0 1-2.5 2.5H13" />
   </Icon>
 )
+
+// 물음표 말풍선: 자주 묻는 질문 빈 화면
+export const QuestionIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" />
+    <path d="M12 17h.01" />
+  </Icon>
+)
+
+// 받은 편지함: 신청서 · 목록 빈 화면
+export const InboxIcon = () => (
+  <Icon>
+    <path d="M4 13h4l1.5 2.5h5L16 13h4" />
+    <path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z" />
+  </Icon>
+)

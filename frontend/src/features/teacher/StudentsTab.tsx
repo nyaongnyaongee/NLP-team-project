@@ -16,6 +16,8 @@ import InviteCard from './InviteCard'
 import { MemoPanel } from './StudentMemo'
 import TeacherThread from './TeacherThread'
 import { useStudentMemo } from './useStudentMemo'
+import EmptyState from '../../components/EmptyState'
+import { StudentIcon } from '../../components/icons'
 
 const NONE: Student[] = []
 
@@ -103,7 +105,9 @@ function StudentList({
       </div>
       {loading && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
-      {!loading && !error && shown.length === 0 && <div className="empty">{query ? '찾는 학생이 없어요' : '반 학생이 없어요'}</div>}
+      {!loading && !error && shown.length === 0 && <EmptyState size={query ? 'inline' : 'page'} icon={<StudentIcon />} title={query ? '찾는 학생이 없어요' : '반 학생이 아직 없어요'}>
+          {query ? '이름을 다시 확인해 보세요.' : '위 초대 코드를 학부모님께 보내면, 학부모님이 들어오면서 자녀가 반에 추가돼요.'}
+        </EmptyState>}
       <ul className="plain-list line-list">
         {shown.map((s) => {
           const mine = conversations.filter((c) => c.student_id === s.id)
