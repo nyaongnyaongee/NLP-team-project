@@ -10,6 +10,7 @@ import { useSync } from '../../realtime/useSync'
 import { formatTime } from '../chat/formatTime'
 import { useResource } from '../chat/useResource'
 import ComplaintChatThread from '../complaints/ComplaintChatThread'
+import { STATUS_TONE } from '../complaints/statusTone'
 import '../../design/team-badges.css'
 
 const EMPTY_CASES: ComplaintCaseSummary[] = []
@@ -74,10 +75,10 @@ function TeamApplications() {
           {/* 자동으로 고르지 않는다: 신청서를 읽으면 서버가 접수됨 → 진행 중으로 바꾼다. 다른 것으로 옮길 때는 기록을 바꿔치기 */}
           <button type="button" className="report-card" aria-current={complaint.id === selectedId ? 'true' : undefined}
             onClick={() => setParams({ case: String(complaint.id) }, { replace: selectedId !== null })}>
-            <span className="report-card-top"><span className="tag">{STATUS_LABEL[complaint.status]}</span><small>{formatTime(complaint.created_at)}</small></span>
+            <span className="report-card-top"><span className={`tag ${STATUS_TONE[complaint.status]}`}>{STATUS_LABEL[complaint.status]}</span><small>{formatTime(complaint.created_at)}</small></span>
             <h3>#{complaint.id} · {complaint.teacher_name} 선생님</h3>
             <p>{complaint.parent_name} 학부모 · 대화 {complaint.conversation_ids.length}건</p>
-            <small>{complaint.report_status === 'pending' ? 'AI 보고서 작성 중' : complaint.report_status === 'failed' ? 'AI 보고서 작성 실패' : '보고서 보기 ›'}</small>
+            <small className={complaint.report_status === 'failed' ? 'tag danger' : undefined}>{complaint.report_status === 'pending' ? 'AI 보고서 작성 중' : complaint.report_status === 'failed' ? 'AI 보고서 작성 실패' : '보고서 보기 ›'}</small>
           </button>
         </li>)}
       </ul>
@@ -210,7 +211,7 @@ function TeamApplicationDetail({ caseId, onBack }: { caseId: number; onBack: () 
       <div className="eyebrow">CASE #{complaint.id}</div>
       <h2>민원 이관 신청서</h2>
       <p className="sub">{complaint.teacher_name} 선생님 · {complaint.parent_name} 학부모 · {formatTime(complaint.created_at)}</p>
-      <span className="tag">{STATUS_LABEL[complaint.status]}</span>
+      <span className={`tag ${STATUS_TONE[complaint.status]}`}>{STATUS_LABEL[complaint.status]}</span>
       <section className="report-section complaint-submitted-reason"><h3>교사가 작성한 이관 사유</h3><p className="report-reason">{complaint.reason}</p></section>
       {complaint.report_status === 'pending' && <p className="report-policy">AI가 선택된 대화를 분석해 보고서를 작성하고 있습니다.</p>}
       {complaint.report_status === 'failed' && <p className="alert" role="alert">보고서를 작성하지 못했습니다. {complaint.report_error ?? ''}</p>}
@@ -276,10 +277,10 @@ function TeamChatTab({ channel }: { channel: ComplaintChannel }) {
       </button>)}
     </div>
     {loaded && shown.length === 0 && <p className="empty">{STATUS_LABEL[filter]} {label}채팅이 없습니다.</p>}
-    <ul className="plain-list complaint-case-list">{shown.map((chat) => <li key={chat.case_id}>
+    <ul className="plain-list line-list complaint-case-list">{shown.map((chat) => <li key={chat.case_id}>
       <button type="button" className="report-card" aria-current={chat.case_id === selected?.case_id ? 'true' : undefined}
         onClick={() => setParams({ case: String(chat.case_id) }, { replace: selectedId !== null })}>
-        <span className="report-card-top"><span className="tag">{STATUS_LABEL[chat.status]}</span>
+        <span className="report-card-top"><span className={`tag ${STATUS_TONE[chat.status]}`}>{STATUS_LABEL[chat.status]}</span>
           {chat.unread_count > 0 && <span className="unread" aria-label={`안 읽은 메시지 ${chat.unread_count}개`}>
             {chat.unread_count > 99 ? '99+' : chat.unread_count}
           </span>}

@@ -283,7 +283,7 @@ export default function TeacherThread({
               )}
               {view.kind === 'failed' && (
                 <>
-                  <div className="chat-bubble">
+                  <div className="chat-bubble failed">
                     정제 실패
                     {view.reason && ` (${view.reason})`}
                   </div>

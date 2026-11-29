@@ -44,7 +44,7 @@ export default function TeacherNotices() {
               <BoardTabs base={BASE} active="notice" />
               <div className="eyebrow">CLASS NOTICE BOARD</div>
               <div className="notice-heading">
-                <h2>우리 반 공지사항</h2>
+                <h2>공지사항</h2>
                 <Link className="notice-create" to={`${BASE}/new`}>
                   ＋ 공지 작성
                 </Link>

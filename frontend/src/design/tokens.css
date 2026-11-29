@@ -1,0 +1,85 @@
+/* 이음 공통 토큰: 색 · 글자 · 간격 · 모서리 값은 여기에서만 정한다 (design.md G2~G4).
+   sky-tokens.css 뒤에 읽어, 데모에서 온 이름(--primary 등)의 값을 여기서 다시 정한다. */
+:root {
+  /* ── 색 (괄호 = 대비를 맞춘 용도) */
+  --action-fill: #0071f0; /* 채움 버튼 · 내 말풍선 (흰 글자 4.55) */
+  --action-fill-hover: #0064d6;
+  --action-text: #005bbf; /* 파란 글자 · 링크 */
+  --text-1: #1c1c1e;
+  --text-2: #55555a;
+  --text-3: #66666b; /* 시각 같은 가장 약한 글자. 회색 채움 위에는 쓰지 않는다 */
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --tint: #e8f1fe;
+  --tint-hover: #dbe9fd;
+  --fill: rgba(118, 118, 128, 0.12);
+  --fill-hover: rgba(118, 118, 128, 0.2);
+  --danger: #b3261e;
+  --danger-bg: #fff1f0;
+  --danger-bg-hover: #ffe4e2;
+  --success: #176b3a;
+  --success-bg: #e7f5ec;
+  --warning: #7a5200;
+  --warning-bg: #fff8e1;
+  --warning-border: #b27b00;
+  --disabled: #5c5c61;
+  --disabled-bg: #dedee3;
+  --focus: #0062d1;
+  --control-border: #86868b; /* 입력창 · 체크박스 테두리 (비글자 3:1) */
+  --badge-red: #d70015; /* 흰 숫자 배지 바탕 (5.38) */
+  --bubble-other: #e9e9eb; /* 상대 말풍선 */
+  --row-hover: #f7f9fd;
+  --surface-sub: #f6f7fb; /* 카드 안 옅은 구역 */
+  --tint-border: #d5e3fa;
+
+  /* 예전 이름: 값은 위 토큰을 가리킨다 */
+  --primary: var(--action-fill);
+  --primary-hover: var(--action-fill-hover);
+  --primary-strong: var(--action-text);
+  --navy: var(--text-1);
+  --light-blue: var(--tint);
+  --background: var(--bg);
+  --white: var(--surface);
+  --secondary: var(--text-2);
+  --border: rgba(60, 60, 67, 0.16);
+  --ios-red: var(--badge-red);
+  --ios-fill: var(--fill);
+  --ios-hairline: rgba(60, 60, 67, 0.22);
+  --ios-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 10px rgba(0, 0, 0, 0.04);
+
+  /* ── 글자: 7단계 + 배지 · 아래 탭 이름(12px). rem 이라 사용자의 글자 크기 설정을 따른다 */
+  --fs-title-1: 1.5rem; /* 화면 제목 */
+  --fs-title-2: 1.25rem; /* 구역 제목 */
+  --fs-title-3: 1.0625rem; /* 카드 · 목록 제목 */
+  --fs-body: 1rem;
+  --fs-body-s: 0.9375rem;
+  --fs-label: 0.875rem;
+  --fs-caption: 0.8125rem;
+  --fs-badge: 0.75rem;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --round: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Pretendard, 'Apple SD Gothic Neo', sans-serif;
+
+  /* ── 간격 · 모서리 · 눌리는 영역 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-pill: 999px;
+  --radius: var(--r-l);
+  --touch: 44px;
+}
+
+/* 시연 전용 화면(역할 카드)은 지침에서 제외: 카드 안에서는 예전 값을 그대로 쓴다 (design.md 1장) */
+.scenario-card,
+.scenario-picker,
+.demo-poster {
+  --secondary: #6c6c70;
+  --primary-strong: #0071f0;
+  --radius: 18px;
+}

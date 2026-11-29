@@ -103,7 +103,7 @@ function StudentList({
       {loading && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
       {!loading && !error && shown.length === 0 && <div className="empty">{query ? '찾는 학생이 없어요' : '반 학생이 없어요'}</div>}
-      <ul className="plain-list">
+      <ul className="plain-list line-list">
         {shown.map((s) => {
           const mine = conversations.filter((c) => c.student_id === s.id)
           const open = mine.filter((c) => c.status === 'open').length
@@ -115,7 +115,7 @@ function StudentList({
                   <span className="row-title">
                     <span className="row-name">
                       <b>{s.name}</b>
-                      {s.has_memo && <span className="memo-dot" aria-label="메모 있음" />}
+                      {s.has_memo && <span className="tag">메모</span>}
                     </span>
                   </span>
                   <span className="row-last">
