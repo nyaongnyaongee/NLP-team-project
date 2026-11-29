@@ -12,6 +12,8 @@ import { useConversation } from '../chat/useConversation'
 import { useChatScroll } from '../chat/useChatScroll'
 import { useMarkRead } from '../chat/useMarkRead'
 import { useMessages } from '../chat/useMessages'
+import EmptyState from '../../components/EmptyState'
+import { ChatIcon } from '../../components/icons'
 
 // 학부모 대화방. 정제 상태(메시지 status)는 읽지도 표시하지도 않는다 (중대 5).
 // 다만 내 글이 다듬어져 갔는지(refined)는 말풍선 아래에 「정제됨」으로 알리고, 누르면 선생님께 간 정제문을 펼친다.
@@ -121,9 +123,7 @@ export default function ParentChat({
       {loading && messages.length === 0 && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
       {!loading && !error && messages.length === 0 && (
-        <div className="empty">
-          <div className="big">▤</div>아직 메시지가 없어요
-        </div>
+        <EmptyState size="inline" icon={<ChatIcon />} title="아직 메시지가 없어요">아래 입력칸에 선생님께 드릴 말씀을 적어 보세요.</EmptyState>
       )}
       <ul className="chat-log" ref={logRef}>
         {messages.map((m) => {

@@ -8,6 +8,8 @@ import BoardTabs from '../faq/BoardTabs'
 import NoticeComments from './NoticeComments'
 import NoticeEditor from './NoticeEditor'
 import TeacherNoticeRow from './TeacherNoticeRow'
+import EmptyState from '../../components/EmptyState'
+import { NoticeIcon } from '../../components/icons'
 
 const NO_NOTICES: Notice[] = []
 const BASE = '/teacher/notices'
@@ -44,15 +46,25 @@ export default function TeacherNotices() {
               <BoardTabs base={BASE} active="notice" />
               <div className="eyebrow">CLASS NOTICE BOARD</div>
               <div className="notice-heading">
-                <h2>우리 반 공지사항</h2>
+                <h2>
+                  우리 반 공지사항 <span className="count">{data.length}</span>
+                </h2>
+                <BoardTabs base={BASE} active="notice" where="heading" />
                 <Link className="notice-create" to={`${BASE}/new`}>
                   ＋ 공지 작성
                 </Link>
               </div>
-              <p className="sub">{data.length}개</p>
               {loading && <p className="loading">불러오는 중</p>}
               {error && <p className="alert" role="alert">{error}</p>}
-              {!loading && !error && data.length === 0 && <div className="empty">작성한 공지가 없어요</div>}
+              <div className="page-panel">
+              {!loading && !error && data.length === 0 && <EmptyState
+                  icon={<NoticeIcon />}
+                  title="아직 올린 공지가 없어요"
+                  ghost={2}
+                  action={<Link className="empty-cta" to={`${BASE}/new`}>＋ 공지 작성</Link>}
+                >
+                  메모 몇 줄만 적으면 AI가 공지문 초안을 써 드려요. 게시하면 반 학부모님께 바로 알림이 가요.
+                </EmptyState>}
               {data.map((n) => (
                 <TeacherNoticeRow
                   key={n.id}
@@ -62,6 +74,7 @@ export default function TeacherNotices() {
                   onConflict={onConflict}
                 />
               ))}
+              </div>
             </div>
           }
         />
@@ -70,7 +83,7 @@ export default function TeacherNotices() {
           element={
             <div>
               <BoardTabs base={BASE} active="faq" />
-              <FaqBoard editable />
+              <FaqBoard editable tabs={<BoardTabs base={BASE} active="faq" where="heading" />} />
             </div>
           }
         />
@@ -135,15 +148,22 @@ function NoticeDetail({
     )
   }
   return (
-    <>
-      <NoticeEditor
-        key={notice.id}
-        notice={notice}
-        onSaved={onSaved}
-        onCancel={() => navigate(BASE)}
-        onConflict={onConflict}
-      />
-      {notice.status === 'sent' && <NoticeComments noticeId={notice.id} />}
-    </>
+    // PC: 왼쪽 공지(수정) 판 | 오른쪽 댓글 판. 휴대폰은 위아래 (notice-split 은 display: contents)
+    <div className="notice-split">
+      <div className="notice-split-main">
+        <NoticeEditor
+          key={notice.id}
+          notice={notice}
+          onSaved={onSaved}
+          onCancel={() => navigate(BASE)}
+          onConflict={onConflict}
+        />
+      </div>
+      {notice.status === 'sent' && (
+        <div className="notice-split-side">
+          <NoticeComments noticeId={notice.id} />
+        </div>
+      )}
+    </div>
   )
 }

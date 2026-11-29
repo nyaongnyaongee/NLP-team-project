@@ -24,6 +24,11 @@ export class RealtimeHub {
     return () => this.events.delete(listener)
   }
 
+  // 서버가 알려 주지 않는 변화를 앱 안에서 알린다 (예: 대화를 읽음 처리한 것). 서버 알림과 똑같이 전달한다
+  emitLocal(event: ServerEvent): void {
+    this.events.forEach((listener) => listener(event))
+  }
+
   onReadyChange(listener: ReadyListener): () => void {
     this.readyListeners.add(listener)
     return () => this.readyListeners.delete(listener)

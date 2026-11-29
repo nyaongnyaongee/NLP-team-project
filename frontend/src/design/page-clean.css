@@ -1,0 +1,57 @@
+/* 화면 제목 통일: 한 줄 제목 + 오른쪽 단추, 개수는 제목 옆 작은 숫자. 맨 뒤에 읽는다 (빼면 그 전 모양). */
+
+.tool-heading,
+.notice-heading {
+  min-height: 40px;
+  margin: var(--sp-1) 0 14px;
+}
+.tool-heading h2,
+.notice-heading h2,
+.complaint-page > h2,
+.teacher-complaints > h2 {
+  font-size: var(--fs-title-1);
+  line-height: 1.35;
+  margin: 0;
+}
+.complaint-page > h2 {
+  margin: var(--sp-1) 0 6px;
+}
+
+/* 제목 옆 개수 */
+h2 .count {
+  display: inline-block;
+  vertical-align: 3px;
+  margin-left: var(--sp-1);
+  min-width: 26px;
+  padding: 1px 9px;
+  border-radius: var(--r-pill);
+  background: var(--light-blue);
+  color: var(--primary-strong);
+  font-family: var(--font);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* 공지 · 자주 묻는 질문 탭: 제목과 간격 */
+.board-tabs {
+  margin: 0 0 var(--sp-3);
+}
+
+/* 민원 이관 (교사): 담당자 채팅은 흰 카드로, 안내만 파란 상자 */
+.teacher-support-entry {
+  background: var(--white);
+  border-color: var(--border);
+  margin: var(--sp-4) 0 18px;
+}
+.teacher-support-entry .teacher-support-chat {
+  background: var(--surface-sub);
+  border-color: var(--ios-hairline);
+}
+
+/* 제목 줄 안의 탭은 PC 전용 (desktop.css 가 켬). 휴대폰은 제목 위의 탭 */
+.board-tabs.tabs-heading {
+  display: none;
+}

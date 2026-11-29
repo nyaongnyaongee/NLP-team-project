@@ -1,0 +1,172 @@
+/* 로그인 화면. 휴대폰: 제목 + 흰 카드 하나. PC: 왼쪽 파란 소개 | 오른쪽 로그인 카드 (위 머리줄 없음).
+   desktop.css 뒤에 읽는다 (메뉴 없는 화면의 좁은 폭 규칙을 덮어야 해서). */
+
+.login-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+.login-hero .logo-lockup.ieum-lockup.login-hero-logo,
+.login-points {
+  display: none; /* 휴대폰은 위 머리줄에 로고가 있고, 소개 목록은 길어서 뺀다 */
+}
+.login-title {
+  margin: var(--sp-2) 0 var(--sp-2);
+  font-size: var(--fs-title-1);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--text-1);
+}
+.login-lead {
+  margin: 0;
+  font-size: var(--fs-label);
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.login-card {
+  background: var(--surface);
+  border-radius: var(--r-l);
+  box-shadow: var(--ios-shadow);
+  padding: var(--sp-6) var(--sp-5) var(--sp-5);
+}
+.login-card h3 {
+  margin: 0;
+  font-size: var(--fs-title-2);
+  font-weight: 700;
+}
+.login-card-sub {
+  margin: var(--sp-1) 0 var(--sp-4);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.login-card .login-form {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+.login-card .login-form input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  min-height: 48px;
+}
+.login-card .login-form .primary {
+  width: 100%;
+  min-height: 50px;
+  margin-top: var(--sp-5);
+  font-size: var(--fs-body);
+}
+.login-card .join-link {
+  margin: var(--sp-4) 0 0;
+  text-align: center;
+}
+
+@media screen and (min-width: 1024px) and (min-height: 500px) {
+  /* 머리줄 없이 화면 전체 한 바탕(연한 하늘 → 흰빛), 그 가운데에 [소개 | 로그인 카드]를 가깝게 */
+  .phone:has(.login-page) > .top.masthead {
+    display: none;
+  }
+  .phone:has(.login-page) > .content {
+    display: flex;
+    padding: 48px;
+    background:
+      radial-gradient(60% 70% at 15% 20%, rgba(0, 113, 240, 0.1), transparent 70%),
+      radial-gradient(50% 60% at 90% 85%, rgba(0, 113, 240, 0.07), transparent 70%),
+      linear-gradient(160deg, #f3f7ff 0%, #f7f9fc 55%, #eef3fb 100%);
+  }
+  .login-page {
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(48px, 6vw, 88px);
+    width: 100%;
+    max-width: 1080px;
+    margin: auto;
+  }
+
+  /* 왼쪽: 소개 (따로 칠하지 않음) */
+  .login-hero {
+    flex: 1 1 0;
+    max-width: 520px;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .login-hero .logo-lockup.ieum-lockup.login-hero-logo {
+    display: inline-block;
+    --ieum-mark-height: 52px;
+    margin-bottom: 32px;
+  }
+  .login-title {
+    margin: 0 0 var(--sp-3);
+    font-size: clamp(2rem, 2.6vw, 2.6rem);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .login-lead {
+    font-size: var(--fs-body);
+  }
+  .login-points {
+    display: grid;
+    gap: 18px;
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+  }
+  .login-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: var(--fs-label);
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+  .login-points b {
+    display: block;
+    margin-bottom: 2px;
+    font-size: var(--fs-body);
+    color: var(--text-1);
+  }
+  .login-point-ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--primary);
+    border: 1px solid #e3eaf6;
+  }
+  .login-point-ico svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* 오른쪽: 로그인 카드 (바탕 없이 카드만) */
+  .login-panel {
+    flex: 0 0 auto;
+    display: block;
+    padding: 0;
+    background: none;
+  }
+  .login-card {
+    width: 420px;
+    padding: 40px 36px 32px;
+    border: 1px solid #e3eaf6;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 12px 40px rgba(30, 60, 120, 0.08);
+  }
+  .login-card h3 {
+    font-size: 1.5rem;
+  }
+  .login-card-sub {
+    font-size: var(--fs-label);
+    margin-bottom: var(--sp-6);
+  }
+}

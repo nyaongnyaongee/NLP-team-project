@@ -85,6 +85,7 @@ export default function JoinPage() {
             <label className="editor-label" htmlFor="join-code">초대 코드</label>
             <input
               id="join-code"
+              aria-describedby={error ? 'join-error' : undefined}
               className="invite-input"
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
@@ -98,6 +99,7 @@ export default function JoinPage() {
         <label className="editor-label" htmlFor="join-student">자녀 이름</label>
         <input
           id="join-student"
+          aria-describedby={error ? 'join-error' : undefined}
           value={studentName}
           onChange={(e) => setStudentName(e.target.value)}
           placeholder="예: 김하늘"
@@ -106,12 +108,13 @@ export default function JoinPage() {
         <label className="editor-label" htmlFor="join-parent">보호자 이름</label>
         <input
           id="join-parent"
+          aria-describedby={error ? 'join-error' : undefined}
           value={parentName}
           onChange={(e) => setParentName(e.target.value)}
           placeholder="예: 김보람"
           autoComplete="name"
         />
-        {error && <p className="alert" role="alert">{error}</p>}
+        {error && <p id="join-error" className="alert" role="alert">{error}</p>}
         <button type="submit" className="primary" disabled={busy}>
           {busy ? (<><span className="spinner" />연결하는 중</>) : demo ? '입장하기 🎭' : '시작하기'}
         </button>

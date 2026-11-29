@@ -27,7 +27,9 @@ export default function ConversationList({
   onDelete,
   onEnd,
   showTeacher = false,
+  selectedId = null,
 }: {
+  selectedId?: number | null // PC 분할 화면에서 오른쪽에 열려 있는 대화. 그 줄은 강조하고 안 읽은 수는 보이지 않는다
   showTeacher?: boolean // 학부모 화면: 「○○○ 선생님」, 교사 화면(기본): 「○○○ (○○○의 학부모)」
   conversations: Conversation[]
   onSelect: (id: number) => void
@@ -41,10 +43,10 @@ export default function ConversationList({
   // 그래서 이 버튼들은 글 자리를 차지하지 않는다.
   const renderRow = (c: Conversation, menu?: { open: boolean; requestOpen: () => void; requestClose: () => void }) => (
     <div className="row row-card">
-      <button type="button" className="row-open" onClick={() => onSelect(c.id)}>
+      <button type="button" className="row-open" aria-current={c.id === selectedId ? 'true' : undefined} onClick={() => onSelect(c.id)}>
         <span className="avatar-wrap">
           <span className="avatar">{titleOf(c).slice(0, 1)}</span>
-          {c.unread ? (
+          {c.unread && c.id !== selectedId ? (
             <span className="unread on-avatar" aria-label={`안 읽은 메시지 ${c.unread}개`}>
               {c.unread > 99 ? '99+' : c.unread}
             </span>

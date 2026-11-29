@@ -82,9 +82,11 @@ export default function NoticeComments({ noticeId }: { noticeId: number }) {
           id={`comment-${noticeId}`}
           value={text}
           rows={2}
-          placeholder="댓글을 남겨 주세요 (반 학부모 모두와 선생님이 봐요)"
+          placeholder="댓글을 남겨 주세요"
+          aria-describedby={`comment-help-${noticeId}`}
           onChange={(e) => setText(e.target.value)}
         />
+        <small id={`comment-help-${noticeId}`} className="field-help">반 학부모 모두와 선생님이 봐요</small>
         <div className="comment-form-foot">
           <span className={`char ${len > COMMENT_MAX ? 'over' : ''}`}>{len}/{COMMENT_MAX}</span>
           <button type="submit" className="notice-chat" disabled={busy || text.trim() === '' || len > COMMENT_MAX}>
