@@ -11,6 +11,8 @@ import { useConversations } from '../chat/useConversations'
 import { useOpenTodoCount } from '../tasks/useOpenTodoCount'
 import TeacherDashboard from './TeacherDashboard'
 import TeacherThread from './TeacherThread'
+import EmptyState from '../../components/EmptyState'
+import { ChatIcon } from '../../components/icons'
 
 // 교사 "대화 목록" 탭 (S2~S4 의 교사 화면). 대화를 고르면 목록 대신 그 대화방이 열리고, "‹ 대화 목록"으로 돌아온다 (데모와 같은 흐름).
 export default function ConversationsTab() {
@@ -114,9 +116,9 @@ export default function ConversationsTab() {
         </p>
       )}
       {!loading && !error && conversations.length === 0 && (
-        <div className="empty">
-          <div className="big">▤</div>아직 대화가 없어요. 「＋ 새 대화」로 학부모와 대화를 시작하세요
-        </div>
+        <EmptyState icon={<ChatIcon />} title="아직 대화가 없어요" ghost={3} action={newButton}>
+          학부모님이 메시지를 보내거나 「＋ 새 대화」로 먼저 연락하면 여기에 모여요.
+        </EmptyState>
       )}
       {conversations.length > 0 ? (
         <StatusFilter show={show} setShow={setShow} openCount={openCount} closedCount={closedCount}

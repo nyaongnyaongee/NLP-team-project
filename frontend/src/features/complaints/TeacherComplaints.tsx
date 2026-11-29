@@ -8,6 +8,8 @@ import { useConversations } from '../chat/useConversations'
 import { useResource } from '../chat/useResource'
 import ComplaintChatThread from './ComplaintChatThread'
 import { STATUS_TONE } from './statusTone'
+import EmptyState from '../../components/EmptyState'
+import { HeadsetIcon, InboxIcon } from '../../components/icons'
 
 const EMPTY: ComplaintCaseSummary[] = []
 const STATUS_LABEL: Record<ComplaintStatus, string> = {
@@ -105,7 +107,7 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
         <p className="sub">민원담당자에게서 온 메시지를 확인하고 답장할 수 있습니다.</p>
         {!chatsLoaded && !chatsError && <p className="loading">담당자 채팅 불러오는 중</p>}
         {chatsError && <p className="alert" role="alert">{chatsError}</p>}
-        {chatsLoaded && !chatsError && sortedChats.length === 0 && <p className="empty">담당자가 신청서를 열면 이곳에서 채팅할 수 있습니다.</p>}
+        {chatsLoaded && !chatsError && sortedChats.length === 0 && <EmptyState size="inline" icon={<HeadsetIcon />} title="담당자 채팅이 아직 없어요">담당자가 신청서를 열면 이곳에서 채팅할 수 있어요.</EmptyState>}
         <div className="teacher-support-list">
           {sortedChats.map((chat) => (
             <button key={chat.case_id} type="button" className="teacher-support-chat" onClick={() => setChatCase({ id: chat.case_id, status: chat.status })}>
@@ -183,7 +185,7 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
           </button>
         ))}
       </div>
-      {loaded && filteredCases.length === 0 && <p className="empty">{STATUS_LABEL[filter]} 신청이 없습니다.</p>}
+      {loaded && filteredCases.length === 0 && <EmptyState size="inline" icon={<InboxIcon />} title={`${STATUS_LABEL[filter]} 신청이 없어요`}>새 이관 신청을 보내면 여기에서 진행 상황을 볼 수 있어요.</EmptyState>}
       <ul className="plain-list complaint-case-list">
         {filteredCases.map((complaint) => (
           <li key={complaint.id} className="report-card">

@@ -41,6 +41,7 @@ export default function CalendarTab() {
         items={tasks}
         loading={loading || error !== null}
         renderItem={(t) => <TaskItem key={t.id} task={t} variant="event" onUpdated={replace} onRemoved={remove} />}
+        emptyAction={!adding && <button type="button" className="empty-cta" onClick={() => setAdding(true)}>＋ 일정 추가</button>}
       />
     </section>
   )

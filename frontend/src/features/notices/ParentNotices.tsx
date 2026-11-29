@@ -10,6 +10,8 @@ import BoardTabs from '../faq/BoardTabs'
 import NoticeComments from './NoticeComments'
 import NoticeView from './NoticeView'
 import { editedAfterSend } from './noticeEdited'
+import EmptyState from '../../components/EmptyState'
+import { NoticeIcon } from '../../components/icons'
 
 const NO_NOTICES: Notice[] = []
 const BASE = '/parent/notices'
@@ -39,7 +41,9 @@ export default function ParentNotices() {
               </div>
               {loading && <p className="loading">불러오는 중</p>}
               {error && <p className="alert" role="alert">{error}</p>}
-              {!loading && !error && notices.length === 0 && <div className="empty">게시된 공지가 없어요</div>}
+              {!loading && !error && notices.length === 0 && <EmptyState icon={<NoticeIcon />} title="아직 올라온 공지가 없어요" ghost={2}>
+                  선생님이 공지를 올리면 여기에 모이고, 알림으로도 알려 드려요.
+                </EmptyState>}
               {notices.map((n) => (
                 <article key={n.id} className="notice-card">
                   <Link className="notice-link" to={`${BASE}/${n.id}`}>

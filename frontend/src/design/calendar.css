@@ -1,0 +1,245 @@
+/* 월 달력 (features/tasks/MonthCalendar.tsx). 휴대폰: 작은 달력(점) + 아래 목록. PC: 화면 높이를 채운 큰 달력(칸 안에 일정 이름) | 고른 날 목록. */
+
+.mcal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.mcal-board {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-4) var(--sp-3) var(--sp-3);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: var(--ios-shadow);
+}
+.mcal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--sp-1) var(--sp-3);
+}
+.mcal-title {
+  font-size: var(--fs-title-3);
+  font-weight: 700;
+  color: var(--text-1);
+}
+.mcal-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.mcal-nav button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--text-1);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.mcal-nav .mcal-today {
+  font-size: var(--fs-label);
+}
+.mcal-weekdays,
+.mcal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.mcal-weekdays span {
+  padding: var(--sp-1) 0 var(--sp-2);
+  text-align: center;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.mcal-weekdays .sun,
+.mcal-day.sun .mcal-num {
+  color: #c4372c;
+}
+.mcal-weekdays .sat,
+.mcal-day.sat .mcal-num {
+  color: var(--action-text);
+}
+.mcal-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: transparent;
+  color: var(--text-1);
+}
+.mcal-num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.mcal-day.out {
+  opacity: 0.38;
+}
+.mcal-day.today .mcal-num {
+  color: var(--primary-strong);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+.mcal-day.selected .mcal-num,
+.mcal-day.selected.sun .mcal-num,
+.mcal-day.selected.sat .mcal-num {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: none;
+}
+.mcal-events {
+  display: none; /* 휴대폰은 점만 */
+}
+.mcal-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.mcal-side .section-title {
+  margin: var(--sp-2) 0 var(--sp-3);
+}
+.mcal-side .section-title h3 {
+  font-size: var(--fs-title-3);
+}
+
+@media screen and (min-width: 1024px) and (min-height: 500px) {
+  /* 달력 화면은 페이지 스크롤 없이 화면 높이에 맞춘다 */
+  .phone > .content:has(.mcal) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: var(--sp-6);
+  }
+  .phone > .content:has(.mcal) > section {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .phone > .content:has(.mcal) > section > * {
+    flex: none;
+  }
+  .phone > .content:has(.mcal) > section > .mcal {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .mcal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 26%, 360px);
+    gap: var(--sp-5);
+  }
+  .mcal-board {
+    min-height: 0;
+    padding: var(--sp-5) var(--sp-5) var(--sp-4);
+  }
+  .mcal-head {
+    padding: 0 0 var(--sp-4);
+  }
+  .mcal-title {
+    font-size: var(--fs-title-1);
+  }
+  .mcal-weekdays {
+    border-bottom: 0.5px solid var(--ios-hairline);
+  }
+  .mcal-weekdays span {
+    padding-bottom: var(--sp-3);
+    text-align: left;
+    padding-left: 10px;
+  }
+  .mcal-grid {
+    flex: 1;
+    min-height: 0;
+  }
+  /* 칸: 가는 선으로 나눈 네모, 숫자는 왼쪽 위, 그 아래 일정 이름 */
+  .mcal-day {
+    align-items: stretch;
+    gap: 4px;
+    min-height: 0;
+    padding: 6px 6px 4px;
+    border-radius: 0;
+    border-bottom: 0.5px solid var(--ios-hairline);
+    border-right: 0.5px solid var(--ios-hairline);
+    overflow: hidden;
+    text-align: left;
+  }
+  .mcal-day:nth-child(7n) {
+    border-right: 0;
+  }
+  .mcal-day:hover {
+    background: var(--row-hover);
+  }
+  .mcal-day.selected {
+    background: var(--tint);
+  }
+  .mcal-num {
+    width: 28px;
+    height: 28px;
+    font-size: var(--fs-label);
+  }
+  .mcal-events {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .mcal-chip {
+    display: block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--tint);
+    color: var(--primary-strong);
+    font-size: var(--fs-badge);
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mcal-day.selected .mcal-chip {
+    background: var(--surface);
+  }
+  .mcal-more {
+    padding-left: 7px;
+    font-size: var(--fs-badge);
+    color: var(--text-2);
+    font-weight: 600;
+  }
+  .mcal-dot {
+    display: none;
+  }
+
+  /* 오른쪽: 고른 날 */
+  .mcal-side {
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--sp-5);
+    border-radius: var(--r-l);
+    background: var(--surface);
+    box-shadow: var(--ios-shadow);
+  }
+  .mcal-side .section-title {
+    margin-top: 0;
+  }
+  .mcal-day-list + .mcal-day-list {
+    margin-top: var(--sp-6);
+  }
+}

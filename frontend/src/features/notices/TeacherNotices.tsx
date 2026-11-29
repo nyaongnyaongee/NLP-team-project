@@ -8,6 +8,8 @@ import BoardTabs from '../faq/BoardTabs'
 import NoticeComments from './NoticeComments'
 import NoticeEditor from './NoticeEditor'
 import TeacherNoticeRow from './TeacherNoticeRow'
+import EmptyState from '../../components/EmptyState'
+import { NoticeIcon } from '../../components/icons'
 
 const NO_NOTICES: Notice[] = []
 const BASE = '/teacher/notices'
@@ -53,7 +55,14 @@ export default function TeacherNotices() {
               </div>
               {loading && <p className="loading">불러오는 중</p>}
               {error && <p className="alert" role="alert">{error}</p>}
-              {!loading && !error && data.length === 0 && <div className="empty">작성한 공지가 없어요</div>}
+              {!loading && !error && data.length === 0 && <EmptyState
+                  icon={<NoticeIcon />}
+                  title="아직 올린 공지가 없어요"
+                  ghost={2}
+                  action={<Link className="empty-cta" to={`${BASE}/new`}>＋ 공지 작성</Link>}
+                >
+                  메모 몇 줄만 적으면 AI가 공지문 초안을 써 드려요. 게시하면 반 학부모님께 바로 알림이 가요.
+                </EmptyState>}
               {data.map((n) => (
                 <TeacherNoticeRow
                   key={n.id}

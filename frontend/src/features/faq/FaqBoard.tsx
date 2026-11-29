@@ -4,6 +4,8 @@ import type { Faq } from '../../api/types'
 import { useFaqSync } from '../../realtime/useFaqSync'
 import { useResource } from '../chat/useResource'
 import FaqEditor from './FaqEditor'
+import EmptyState from '../../components/EmptyState'
+import { QuestionIcon } from '../../components/icons'
 
 const NONE: Faq[] = []
 
@@ -77,9 +79,18 @@ export default function FaqBoard({ editable }: { editable: boolean }) {
       {error && <p className="alert" role="alert">{error}</p>}
       {actionError && <p className="alert" role="alert">{actionError}</p>}
       {loaded && data.length === 0 && !adding && (
-        <div className="empty">{editable ? '등록한 Q&A 가 없어요' : '아직 등록된 질문이 없어요'}</div>
+        <EmptyState
+          icon={<QuestionIcon />}
+          title={editable ? '아직 등록한 Q&A 가 없어요' : '아직 등록된 질문이 없어요'}
+          ghost={3}
+          action={editable && <button type="button" className="empty-cta" onClick={() => setAdding(true)}>＋ Q&A 추가</button>}
+        >
+          {editable
+            ? '학부모님이 자주 묻는 대화를 고르면 AI가 질문과 답 초안을 써 드려요. 같은 질문에 여러 번 답하지 않아도 돼요.'
+            : '선생님이 자주 받는 질문과 답을 올리면 여기서 먼저 찾아볼 수 있어요.'}
+        </EmptyState>
       )}
-      {loaded && data.length > 0 && shown.length === 0 && <div className="empty">「{query.trim()}」 에 맞는 질문이 없어요</div>}
+      {loaded && data.length > 0 && shown.length === 0 && <EmptyState size="inline" icon={<QuestionIcon />} title={`「${query.trim()}」 에 맞는 질문이 없어요`}>다른 낱말로 찾아보세요.</EmptyState>}
       {shown.map((f) =>
         editingId === f.id ? (
           <FaqEditor
