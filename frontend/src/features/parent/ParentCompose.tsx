@@ -115,6 +115,8 @@ export default function ParentCompose() {
 
   return (
     <section className="compose-home">
+      {/* PC 에서 두 칸(왼쪽 인사 · 받는 선생님 | 오른쪽 메시지 작성)으로 나누는 묶음. 휴대폰에선 display: contents 라 상자가 없다 (design/desktop.css) */}
+      <div className="compose-side">
       {/* 시연 상황 카드가 있으면 큰 제목 · 큰 선생님 카드를 줄여, 카드를 보면서 바로 아래 입력칸에 쓰게 한다 */}
       {!scenario && (
         <>
@@ -159,6 +161,9 @@ export default function ParentCompose() {
         />
       )}
 
+      </div>
+
+      <div className="compose-main">
       {picked && (
         <>
           {!scenario && (
@@ -203,6 +208,7 @@ export default function ParentCompose() {
           {sendError && <p className="alert" role="alert">{sendError}</p>}
         </>
       )}
+      </div>
     </section>
   )
 }

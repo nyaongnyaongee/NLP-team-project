@@ -13,8 +13,7 @@ import './design/demo-cards.css' // 시연 역할 카드 (학부모 카드 · �
 import './design/complaints.css' // 민원 이관 신청서 · 보고서 · 담당자 채팅
 import './design/notice-board.css' // 공지사항 · 댓글 · 자주 묻는 질문
 import './design/page-clean.css' // 화면 제목 통일 (한 줄 제목 · 개수 알약)
-import './design/desktop.css' // PC 레이아웃 (넓은 화면에서만 적용, 마지막에 읽어야 함)
-import './design/desktop-fill.css' // PC: 넓은 화면 채우기 (desktop.css 뒤에 읽어야 함)
+import './design/desktop.css' // PC: 왼쪽 세로 막대 + 화면 끝까지 쓰는 내용 (넓은 화면에서만, 마지막에 읽어야 함)
 
 // 서비스워커(앱 셸 캐시): 운영 빌드에서만 등록한다. 개발 중 옛 화면이 남지 않게. 실패해도 앱에는 영향 없다.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
