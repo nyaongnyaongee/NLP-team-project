@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import SortSelect, { type SortControl } from './SortSelect'
 import type { ConversationStatus } from './useStatusFilter'
+import EmptyState from '../../components/EmptyState'
+import { ChatIcon } from '../../components/icons'
 
 // 「진행 중」 / 「종료」 탭 버튼 (교사·학부모 공용)
 export default function StatusFilter({
@@ -45,7 +47,7 @@ export default function StatusFilter({
       {extra}
       </div>
       {shownCount === 0 && (
-        <p className="info">{show === 'open' ? '진행 중인 대화가 없습니다.' : '종료된 대화가 없습니다.'}</p>
+        <EmptyState size="inline" icon={<ChatIcon />} title={show === 'open' ? '진행 중인 대화가 없어요' : '종료된 대화가 없어요'} />
       )}
     </>
   )

@@ -9,10 +9,11 @@ import { useScrollRestoration } from './useScrollRestoration'
 // 데모(app-sage.html)에 적힌 학교 이름. 서버에 학교 정보가 없어 데모 문구를 그대로 쓴다 (B1 참고).
 export const SCHOOL_NAME = '숭실초등학교'
 
-const WHO: Record<string, (name: string) => string> = {
-  parent: (n) => `학부모 전용 · ${n} 학부모`,
-  teacher: (n) => `교사 전용 · ${n} 선생님`,
-  complaint_team: (n) => `민원담당자 전용 · ${n}`,
+// [역할, 이름]. 휴대폰은 「교사 전용 · 김민지 선생님」 한 줄, PC 막대에서는 이름(크게) · 역할(작게) 두 줄
+const WHO: Record<string, (name: string) => [string, string]> = {
+  parent: (n) => ['학부모 전용', `${n} 학부모`],
+  teacher: (n) => ['교사 전용', `${n} 선생님`],
+  complaint_team: (n) => ['민원담당자 전용', n],
 }
 
 // 실시간 알림 연결 상태 (교사 화면 「알림 ON」). 끊기면 화면은 2초마다 다시 읽는다
@@ -55,7 +56,17 @@ export default function AppShell({
             </div>
             {session && (
               <div className="topline">
-                <span className="who">{(WHO[session.role] ?? ((n: string) => n))(session.name)}</span>
+                <span className="who">
+                  {(() => {
+                    const [role, name] = WHO[session.role]?.(session.name) ?? ['', session.name]
+                    return (
+                      <>
+                        {role && <span className="who-role">{role}</span>}
+                        <span className="who-name">{name}</span>
+                      </>
+                    )
+                  })()}
+                </span>
                 {session.role === 'teacher' && <LiveBadge />}
                 <button type="button" className="reset" onClick={() => window.location.reload()} aria-label="새로고침">
                   <RefreshIcon />

@@ -16,6 +16,8 @@ import InviteCard from './InviteCard'
 import { MemoPanel } from './StudentMemo'
 import TeacherThread from './TeacherThread'
 import { useStudentMemo } from './useStudentMemo'
+import EmptyState from '../../components/EmptyState'
+import { StudentIcon } from '../../components/icons'
 
 const NONE: Student[] = []
 
@@ -85,8 +87,9 @@ function StudentList({
     <section>
       <div className="eyebrow">MY CLASS</div>
       <div className="tool-heading">
-        <h2>우리 반 학생</h2>
-        <span className="muted">{students.length}명</span>
+        <h2>
+          우리 반 학생 <span className="count">{students.length}</span>
+        </h2>
       </div>
       <InviteCard />
       <div className="search-row">
@@ -102,8 +105,11 @@ function StudentList({
       </div>
       {loading && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
-      {!loading && !error && shown.length === 0 && <div className="empty">{query ? '찾는 학생이 없어요' : '반 학생이 없어요'}</div>}
-      <ul className="plain-list">
+      <div className="page-panel">
+      {!loading && !error && shown.length === 0 && <EmptyState size={query ? 'inline' : 'page'} icon={<StudentIcon />} title={query ? '찾는 학생이 없어요' : '반 학생이 아직 없어요'}>
+          {query ? '이름을 다시 확인해 보세요.' : '위 초대 코드를 학부모님께 보내면, 학부모님이 들어오면서 자녀가 반에 추가돼요.'}
+        </EmptyState>}
+      <ul className="plain-list line-list">
         {shown.map((s) => {
           const mine = conversations.filter((c) => c.student_id === s.id)
           const open = mine.filter((c) => c.status === 'open').length
@@ -115,7 +121,7 @@ function StudentList({
                   <span className="row-title">
                     <span className="row-name">
                       <b>{s.name}</b>
-                      {s.has_memo && <span className="memo-dot" aria-label="메모 있음" />}
+                      {s.has_memo && <span className="tag">메모</span>}
                     </span>
                   </span>
                   <span className="row-last">
@@ -132,6 +138,7 @@ function StudentList({
           )
         })}
       </ul>
+      </div>
     </section>
   )
 }
@@ -202,7 +209,8 @@ function StudentDetail({ students, conversations }: { students: Student[]; conve
       <div className="section-title">
         <h3>메모</h3>
       </div>
-      <StudentMemoBox key={student.id} studentId={student.id} studentName={student.name} />
+      {/* 형제끼리 key 가 같으면 학생을 바꿀 때 앞 학생의 메모 칸이 남는다 */}
+      <StudentMemoBox key={`memo-${student.id}`} studentId={student.id} studentName={student.name} />
 
       <div className="section-title">
         <h3>학부모와의 대화</h3>
@@ -223,7 +231,7 @@ function StudentDetail({ students, conversations }: { students: Student[]; conve
         <StatusFilter show={show} setShow={setShow} openCount={openCount} closedCount={closedCount} shownCount={shown.length} sort={sortControl} />
       )}
       <ConversationList conversations={shown} onSelect={openChat} />
-      <DeletedConversations key={student.id} studentId={student.id} onOpen={(c) => navigate('.', { state: { viewDeleted: c } })} />
+      <DeletedConversations key={`deleted-${student.id}`} studentId={student.id} onOpen={(c) => navigate('.', { state: { viewDeleted: c } })} />
     </section>
   )
 }

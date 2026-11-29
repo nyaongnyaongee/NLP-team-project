@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { onScrollerScroll } from '../../components/scroller'
 
 const COLUMN = 64 // 오른쪽 동작 버튼 열의 너비 (px)
 const COLUMN_CONFIRM = 88 // 「다시 눌러 확인」 단계의 열 너비
@@ -76,7 +77,6 @@ export default function SwipeRow({
   useEffect(() => {
     if (!open) return
     const root = rootRef.current
-    const scroller = root?.closest('.content')
     const close = () => onOpenChangeRef.current(false)
     const onDown = (e: PointerEvent) => {
       if (!root?.contains(e.target as Node)) close()
@@ -88,11 +88,11 @@ export default function SwipeRow({
     }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)
-    scroller?.addEventListener('scroll', close, { passive: true })
+    const offScroll = onScrollerScroll(() => rootRef.current, close)
     return () => {
       document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey)
-      scroller?.removeEventListener('scroll', close)
+      offScroll()
     }
   }, [open])
 

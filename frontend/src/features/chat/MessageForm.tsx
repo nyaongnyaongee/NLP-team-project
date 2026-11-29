@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
+import { useIsDesktop } from '../../components/useIsDesktop'
 
 // 입력창 밖에서 글을 읽고 채울 때 쓴다 (AI 답장 초안을 입력창에 채운다, S7)
 export type MessageFormHandle = { getText: () => string; setText: (text: string) => void }
@@ -45,13 +46,14 @@ export default function MessageForm({
 
   useImperativeHandle(handleRef, () => ({ getText: () => text, setText }), [text])
 
-  // 글에 맞춰 입력칸 높이를 늘리고 줄인다
+  // 글에 맞춰 입력칸 높이를 늘리고 줄인다 (휴대폰 ↔ PC 화면이 바뀌면 폭이 달라져 다시 잰다)
+  const isDesktop = useIsDesktop()
   useLayoutEffect(() => {
     const el = area.current
     if (!el) return
     el.style.height = 'auto'
     el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`
-  }, [text])
+  }, [text, isDesktop])
 
   async function submit() {
     const body = text.trim()

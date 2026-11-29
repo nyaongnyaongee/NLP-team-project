@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createEvent } from '../../api/tasks'
 import ManualTaskForm from './ManualTaskForm'
 import MonthCalendar from './MonthCalendar'
+import PlanTabs from './PlanTabs'
 import TaskItem from './TaskItem'
 import { useTaskList } from './useTaskList'
 
@@ -13,13 +14,11 @@ export default function CalendarTab() {
 
   return (
     <section>
+      <PlanTabs active="calendar" />
       <div className="eyebrow">MY CALENDAR</div>
       <div className="tool-heading">
-        <h2>
-          선생님의 약속,
-          <br />
-          한눈에 확인하세요.
-        </h2>
+        <h2>내 일정</h2>
+        <PlanTabs active="calendar" where="heading" />
         {!adding && (
           <button type="button" className="manual-add" onClick={() => setAdding(true)}>
             ＋ 일정 추가
@@ -43,6 +42,7 @@ export default function CalendarTab() {
         items={tasks}
         loading={loading || error !== null}
         renderItem={(t) => <TaskItem key={t.id} task={t} variant="event" onUpdated={replace} onRemoved={remove} />}
+        emptyAction={!adding && <button type="button" className="empty-cta" onClick={() => setAdding(true)}>＋ 일정 추가</button>}
       />
     </section>
   )

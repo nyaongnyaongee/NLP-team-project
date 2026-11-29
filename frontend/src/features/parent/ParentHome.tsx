@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
 import BottomNav, { type NavItem } from '../../components/BottomNav'
-import { CalendarIcon, ChatIcon, NoticeIcon, PenIcon } from '../../components/icons'
+import { CalendarIcon, ChatIcon, HeadsetIcon, NoticeIcon, PenIcon } from '../../components/icons'
 import { useConversations } from '../chat/useConversations'
 import ParentNotices from '../notices/ParentNotices'
 import ScenarioPicker from '../demo/ScenarioPicker'
@@ -16,11 +16,11 @@ export default function ParentHome() {
   const { conversations } = useConversations()
   const unread = conversations.reduce((n, c) => n + (c.unread ?? 0), 0)
   const nav: NavItem[] = [
-    { to: '/parent', label: '메시지 작성', icon: <PenIcon />, end: true },
-    { to: '/parent/chats', label: '대화 목록', icon: <ChatIcon />, badge: unread },
-    { to: '/parent/support', label: '담당자 채팅', icon: <ChatIcon /> },
-    { to: '/parent/calendar', label: '캘린더', icon: <CalendarIcon /> },
-    { to: '/parent/notices', label: '공지사항', icon: <NoticeIcon /> },
+    { to: '/parent', label: '글쓰기', icon: <PenIcon />, end: true },
+    { to: '/parent/chats', label: '대화', icon: <ChatIcon />, badge: unread },
+    { to: '/parent/support', label: '담당자', icon: <HeadsetIcon /> },
+    { to: '/parent/calendar', label: '일정', icon: <CalendarIcon /> },
+    { to: '/parent/notices', label: '공지', icon: <NoticeIcon /> },
   ]
   return (
     <AppShell title="학부모" nav={<BottomNav items={nav} label="학부모 메뉴" />}>

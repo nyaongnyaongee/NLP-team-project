@@ -22,6 +22,8 @@ import ReplyDraftPanel, { DraftToggle } from './ReplyDraftPanel'
 import ShareFromChat, { type ShareResult } from './ShareFromChat'
 import { MemoPanel, MemoToggle } from './StudentMemo'
 import { useStudentMemo } from './useStudentMemo'
+import EmptyState from '../../components/EmptyState'
+import { ChatIcon } from '../../components/icons'
 
 const NO_TASKS: Task[] = []
 
@@ -259,9 +261,7 @@ export default function TeacherThread({
       {loading && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
       {!loading && !error && messages.length === 0 && (
-        <div className="empty">
-          <div className="big">▤</div>아직 메시지가 없어요
-        </div>
+        <EmptyState size="inline" icon={<ChatIcon />} title="아직 메시지가 없어요">아래 입력칸에 첫 메시지를 적어 보세요.</EmptyState>
       )}
 
       <ul className="chat-log" ref={logRef}>
@@ -283,7 +283,7 @@ export default function TeacherThread({
               )}
               {view.kind === 'failed' && (
                 <>
-                  <div className="chat-bubble">
+                  <div className="chat-bubble failed">
                     정제 실패
                     {view.reason && ` (${view.reason})`}
                   </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ChatIcon, TodoIcon } from '../../components/icons'
 
 const today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short' })
 
@@ -22,12 +23,18 @@ export default function TeacherDashboard({
       <h2 className="home-greet">오늘도 반갑습니다, 선생님</h2>
       <div className="stat-strip">
         <button type="button" onClick={onOpenConversations} className={unreadCount > 0 ? 'hot' : ''}>
-          <span>새 메시지</span>
-          <strong>{unreadCount}</strong>
+          <span className="stat-icon" aria-hidden="true"><ChatIcon /></span>
+          <span className="stat-text">
+            <span>새 메시지</span>
+            <strong>{unreadCount}<small>건</small></strong>
+          </span>
         </button>
         <button type="button" onClick={() => navigate('/teacher/todos')} className={todoCount ? 'hot' : ''}>
-          <span>미완료 할 일</span>
-          <strong>{todoCount ?? '–'}</strong>
+          <span className="stat-icon" aria-hidden="true"><TodoIcon /></span>
+          <span className="stat-text">
+            <span>미완료 할 일</span>
+            <strong>{todoCount ?? '–'}{todoCount != null && <small>개</small>}</strong>
+          </span>
         </button>
       </div>
     </div>

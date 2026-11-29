@@ -7,6 +7,9 @@ import { parentTitle } from '../chat/chatTitle'
 import { useConversations } from '../chat/useConversations'
 import { useResource } from '../chat/useResource'
 import ComplaintChatThread from './ComplaintChatThread'
+import { STATUS_TONE } from './statusTone'
+import EmptyState from '../../components/EmptyState'
+import { HeadsetIcon, InboxIcon } from '../../components/icons'
 
 const EMPTY: ComplaintCaseSummary[] = []
 const STATUS_LABEL: Record<ComplaintStatus, string> = {
@@ -91,15 +94,20 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
 
   return (
     <section className="complaint-page teacher-complaints">
+      <div className="eyebrow">COMPLAINT HANDOFF</div>
+      <h2>민원 이관</h2>
+      <p className="sub">말투 정제를 넘어 부당한 요구로 느껴진 대화를 민원담당자에게 전달할 수 있습니다.</p>
+      {/* PC 세 칸 묶음 (담당자 채팅 · 안내 | 새 신청서 | 내 이관 신청). 휴대폰에선 display: contents 라 상자가 없다 (design/desktop.css) */}
+      <div className="tc-col tc-side">
       <div className="teacher-support-entry">
         <div className="teacher-support-heading">
-          <h2>담당자와의 채팅</h2>
+          <h3>담당자와의 채팅</h3>
           {unreadChats > 0 && <span className="badge complaint-unread-badge" aria-label={`새 메시지 ${unreadChats}개`}>{unreadChats > 99 ? '99+' : unreadChats}</span>}
         </div>
         <p className="sub">민원담당자에게서 온 메시지를 확인하고 답장할 수 있습니다.</p>
         {!chatsLoaded && !chatsError && <p className="loading">담당자 채팅 불러오는 중</p>}
         {chatsError && <p className="alert" role="alert">{chatsError}</p>}
-        {chatsLoaded && !chatsError && sortedChats.length === 0 && <p className="empty">담당자가 신청서를 열면 이곳에서 채팅할 수 있습니다.</p>}
+        {chatsLoaded && !chatsError && sortedChats.length === 0 && <EmptyState size="inline" icon={<HeadsetIcon />} title="담당자 채팅이 아직 없어요">담당자가 신청서를 열면 이곳에서 채팅할 수 있어요.</EmptyState>}
         <div className="teacher-support-list">
           {sortedChats.map((chat) => (
             <button key={chat.case_id} type="button" className="teacher-support-chat" onClick={() => setChatCase({ id: chat.case_id, status: chat.status })}>
@@ -113,12 +121,10 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
           ))}
         </div>
       </div>
-      <div className="eyebrow">COMPLAINT HANDOFF</div>
-      <h2>민원 이관</h2>
-      <p className="sub">말투 정제를 넘어 부당한 요구로 느껴진 대화를 민원담당자에게 전달할 수 있습니다.</p>
       <div className="report-policy">
         <b>선택한 대화의 원문도 담당자에게 전달됩니다.</b>
         <p>교사에게는 정제되어 보였던 학부모 메시지도 담당자는 원문과 함께 확인합니다. 신청 사유와 대화 내용을 토대로 AI가 근거 보고서를 작성합니다.</p>
+      </div>
       </div>
 
       <form className="complaint-form" onSubmit={(event) => void onSubmit(event)}>
@@ -165,6 +171,7 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
         </button>
       </form>
 
+      <div className="tc-col tc-history">
       {successId !== null && <p className="report-receipt" role="status">민원 #{successId} 신청이 접수되었습니다. 담당자가 신청서를 열면 진행 중으로 바뀝니다.</p>}
       <div className="complaint-page-heading">
         <h3>내 이관 신청</h3>
@@ -178,12 +185,12 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
           </button>
         ))}
       </div>
-      {loaded && filteredCases.length === 0 && <p className="empty">{STATUS_LABEL[filter]} 신청이 없습니다.</p>}
+      {loaded && filteredCases.length === 0 && <EmptyState size="inline" icon={<InboxIcon />} title={`${STATUS_LABEL[filter]} 신청이 없어요`}>새 이관 신청을 보내면 여기에서 진행 상황을 볼 수 있어요.</EmptyState>}
       <ul className="plain-list complaint-case-list">
         {filteredCases.map((complaint) => (
           <li key={complaint.id} className="report-card">
             <div className="report-card-top">
-              <span className="tag">{STATUS_LABEL[complaint.status]}</span>
+              <span className={`tag ${STATUS_TONE[complaint.status]}`}>{STATUS_LABEL[complaint.status]}</span>
               <small>{formatTime(complaint.created_at)}</small>
             </div>
             <h3>민원 #{complaint.id} · {complaint.parent_name} 학부모</h3>
@@ -197,6 +204,7 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
           </li>
         ))}
       </ul>
+      </div>
     </section>
   )
 }

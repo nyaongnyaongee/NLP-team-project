@@ -1,0 +1,321 @@
+/* 공지사항 · 댓글 · 자주 묻는 질문의 모양. 버튼 · 입력창 · 배지 · 전환 같은 공통 규칙은 ios-polish.css, 값은 tokens.css. */
+
+/* ── 제목 줄 (글자를 크게 해 한 줄에 안 들어가면 「＋ 공지 작성」이 다음 줄로) */
+.notice-heading {
+  flex-wrap: wrap;
+}
+.notice-heading .notice-create {
+  margin-left: auto;
+}
+.notice-heading h2 {
+  margin: 0;
+}
+
+/* ── 카드: 배지 → 제목 → 미리보기 → 부가 정보 → 선 → 동작 */
+.notice-card {
+  margin: var(--sp-3) 0;
+  border: 0;
+  border-radius: var(--r-l);
+  box-shadow: var(--ios-shadow);
+}
+.notice-link {
+  padding: var(--sp-4);
+}
+.notice-link:active {
+  background: var(--fill);
+}
+/* 카드가 overflow: hidden 이라 바깥 포커스 테두리는 잘린다 → 안쪽에 그린다 */
+.notice-link:focus-visible {
+  border-radius: var(--r-l);
+}
+.notice-link h3 {
+  margin: var(--sp-3) 0 var(--sp-1);
+  color: var(--text-1);
+  font-size: var(--fs-title-3);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.notice-link p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-body-s);
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.notice-link small {
+  display: block;
+  margin-top: var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.notice-foot {
+  justify-content: flex-end;
+  padding: var(--sp-1) var(--sp-4);
+}
+.notice-foot .notice-detail {
+  color: var(--action-text);
+}
+.notice-chat {
+  min-width: 96px;
+  min-height: var(--touch);
+  border-radius: var(--r-m);
+  background: var(--action-fill);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
+/* ── 교사 공지 카드 (TeacherNoticeRow) */
+.nr-card {
+  border: 1px solid transparent;
+}
+.nr-card.is-draft {
+  border: 1px dashed var(--control-border);
+  box-shadow: none;
+  background: var(--surface-sub);
+}
+.nr-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: var(--r-pill);
+}
+.nr-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nr-status.sent {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.nr-status.draft {
+  background: var(--fill);
+  color: var(--text-2);
+}
+/* 카드 동작: 오른쪽 아래, 「삭제」는 양옆 버튼과 12px */
+.nr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+.nr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: var(--touch);
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--text-1);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nr-btn.danger {
+  margin: 0 var(--sp-1);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.nr-btn.primary-pill {
+  min-width: 96px; /* 「게시하기」 ↔ 「게시 중」 에서 폭이 덜 흔들리게 */
+  background: var(--action-fill);
+  color: #fff;
+}
+
+/* ── 공지 상세 · 댓글 */
+.notice-detail-body h2 {
+  margin: var(--sp-3) 0 var(--sp-2);
+  font-size: var(--fs-title-1);
+  line-height: 1.4;
+}
+.notice-detail-body h2,
+.notice-content,
+.comment-body {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.notice-content {
+  max-width: 720px;
+  margin: var(--sp-4) 0;
+  padding: var(--sp-4);
+  border: 0;
+  border-radius: var(--r-l);
+  box-shadow: var(--ios-shadow);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+.notice-comments h3 {
+  font-size: var(--fs-title-3);
+}
+.notice-comments h3 span {
+  color: var(--action-text);
+}
+.comment {
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 0;
+  border-radius: var(--r-l);
+  box-shadow: var(--ios-shadow);
+}
+.comment.by-teacher {
+  background: var(--tint);
+}
+.comment-head {
+  flex-wrap: wrap;
+  font-size: var(--fs-label);
+}
+.comment-head small {
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+}
+.comment-mine {
+  color: var(--action-text);
+  font-size: var(--fs-badge);
+}
+/* 보이는 모양은 작은 글자 그대로, 눌리는 영역만 44px (위아래 음수 여백으로 머리 줄 높이는 키우지 않는다) */
+.comment-delete {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  margin: -11px -12px -11px auto;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+}
+.comment-body {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+.comment-empty {
+  color: var(--text-2);
+  font-size: var(--fs-body-s);
+}
+/* 공통 textarea 높이(164px)는 댓글에는 크다 */
+.comment-form textarea {
+  height: 6rem;
+  min-height: 6rem;
+}
+.comment-form-foot .char {
+  margin: 0;
+}
+
+/* ── 공지 작성 · 수정 (AI 초안 칸) */
+.notice-draft-composer {
+  border: 0;
+  border-radius: var(--r-l);
+}
+.notice-draft-composer > label {
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.notice-draft-composer textarea {
+  font-size: var(--fs-body);
+}
+.notice-draft-button {
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--r-m);
+  color: var(--action-text);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.notice-draft-status {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.notice-draft-restore {
+  min-height: var(--touch);
+  color: var(--action-text);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+
+/* ── 자주 묻는 질문 목록 */
+.faq-item {
+  margin: var(--sp-3) 0;
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: var(--ios-shadow);
+  overflow: hidden;
+}
+.faq-item summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 56px;
+  padding: var(--sp-4);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-title-3);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-1);
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary::after {
+  content: '›';
+  margin-left: auto;
+  color: var(--text-2);
+  transform: rotate(90deg);
+  transition: transform 0.15s;
+}
+.faq-item[open] summary::after {
+  transform: rotate(-90deg);
+}
+/* .faq-item 도 overflow: hidden → 포커스 테두리는 안쪽에 */
+.faq-item summary:focus-visible {
+  border-radius: var(--r-l);
+}
+.faq-q {
+  flex-shrink: 0;
+  color: var(--action-text);
+  font-weight: 700;
+}
+.faq-question,
+.faq-answer {
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.faq-answer {
+  margin: 0;
+  padding: 0 var(--sp-4) var(--sp-4) 40px;
+  white-space: pre-wrap;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--text-1);
+}
+.faq-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+
+@media (hover: hover) {
+  .notice-link:hover,
+  .faq-item summary:hover {
+    background: rgba(118, 118, 128, 0.05);
+  }
+  .link-button:hover:not(:disabled, .danger) {
+    background: var(--fill);
+  }
+}

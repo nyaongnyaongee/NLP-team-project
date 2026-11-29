@@ -2,59 +2,93 @@
 
 /* ── 인사: 날짜 + 한 줄 */
 .home-dash {
-  margin: 4px 0 18px;
+  margin: var(--sp-1) 0 18px;
 }
 .home-date {
   margin: 0;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--fs-caption);
+  font-weight: 600;
   color: var(--secondary);
 }
 .home-greet {
   margin: 2px 0 0;
-  font-size: 22px;
+  font-size: var(--fs-title-2);
   line-height: 1.4;
-  font-weight: 750;
+  font-weight: 700;
   color: var(--navy);
 }
 
-/* ── 숫자 띠: 한 장 안에 두 칸, 가운데 가는 줄 */
+/* ── 숫자 카드: 두 장, 아이콘 동그라미 + 이름 + 큰 숫자. 숫자가 있으면(hot) 파랗게 */
 .stat-strip {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin-top: 14px;
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
 }
 .stat-strip button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 52px;
-  padding: 0 16px;
-  border: 0;
-  background: none;
+  gap: var(--sp-3);
+  min-height: 72px;
+  padding: var(--sp-3) 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-l);
+  background: var(--white);
+  box-shadow: var(--ios-shadow);
   color: var(--secondary);
-  font-size: 14px;
-  font-weight: 650;
   text-align: left;
-}
-.stat-strip button + button {
-  border-left: 1px solid var(--border);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
 }
 .stat-strip button:hover {
-  background: var(--light-blue);
+  border-color: var(--tint-border);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+.stat-strip button:active {
+  transform: scale(0.98);
+}
+.stat-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-m);
+  background: var(--fill);
+  color: var(--text-3);
+}
+.stat-icon svg {
+  width: 21px;
+  height: 21px;
+}
+.stat-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.stat-text > span {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  white-space: nowrap;
 }
 .stat-strip strong {
-  font-size: 22px;
-  font-weight: 800;
-  color: #b7c2d3;
+  font-size: var(--fs-title-1);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-3);
+}
+.stat-strip strong small {
+  margin-left: 2px;
+  font-size: var(--fs-caption);
+  font-weight: 650;
 }
 .stat-strip button.hot {
+  background: var(--light-blue);
+  border-color: var(--tint-border);
   color: var(--navy);
+}
+.stat-strip button.hot .stat-icon {
+  background: var(--primary);
+  color: var(--white);
 }
 .stat-strip button.hot strong {
   color: var(--primary-strong);
@@ -69,19 +103,20 @@
 }
 .new-conv {
   flex-shrink: 0;
-  height: 37px;
-  padding: 0 12px;
+  height: var(--touch);
+  padding: 0 var(--sp-4);
   border: 0;
-  border-radius: 10px;
-  background: var(--primary);
-  color: var(--white);
-  font-size: 13px;
-  font-weight: 700;
+  border-radius: var(--r-pill);
+  background: var(--tint);
+  color: var(--action-text);
+  font-size: var(--fs-label);
+  font-weight: 600;
   white-space: nowrap;
+  min-width: var(--touch);
 }
 .new-conv[aria-expanded='true'] {
-  background: rgba(118, 118, 128, 0.12);
-  color: var(--navy);
+  background: var(--fill);
+  color: var(--text-1);
 }
 .filter-row > .new-conv:only-child {
   margin-left: auto;
@@ -90,16 +125,17 @@
 /* ── 대화 목록: 카드 여러 장 대신 흰 묶음 하나, 줄 사이는 가는 선 */
 ul.conv-list {
   background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 18px;
+  border: 0;
+  border-radius: var(--r-l);
   overflow: hidden;
-  margin-top: 4px;
+  margin-top: var(--sp-1);
+  box-shadow: var(--ios-shadow);
 }
 ul.conv-list:empty {
   display: none;
 }
 .conv-list > li + li {
-  border-top: 1px solid #eef1f6;
+  border-top: 1px solid var(--border);
 }
 .conv-list .swipe {
   margin: 0;
@@ -114,22 +150,23 @@ ul.conv-list:empty {
   border-radius: 0;
   box-shadow: none;
   background: var(--white);
-  padding: 13px 14px;
+  padding: var(--sp-3) var(--sp-4);
+  min-height: 94px;
 }
 .conv-list .row.row-card:hover {
-  background: #f7f9fd;
+  background: var(--row-hover);
 }
 .conv-list .avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  font-size: 15px;
+  font-size: var(--fs-body-s);
 }
 .conv-list .row-title b {
-  font-size: 16px;
+  font-size: var(--fs-title-3);
 }
 .conv-list .row-sub {
-  font-size: 12px;
+  font-size: var(--fs-caption);
 }
 .conv-list .row-summary,
 .conv-list .row-last {
@@ -139,19 +176,31 @@ ul.conv-list:empty {
   line-height: 1.5;
 }
 .conv-list .row-summary {
-  font-size: 14px;
+  font-size: var(--fs-body-s);
   font-weight: 600;
 }
 .conv-list .row-last {
-  font-size: 13px;
+  font-size: var(--fs-caption);
 }
 /* › 는 빼고(줄 전체가 눌림), ⋯ 자리는 그대로 */
 .conv-list .row-chevron {
   display: none;
 }
 .conv-list .row-open {
-  padding-right: 18px;
+  padding-right: 28px;
 }
 .conv-list .swipe-actions {
-  padding: 6px 6px 6px 8px;
+  padding: 2px 6px 2px var(--sp-2);
+}
+
+.conv-list .row-open:has(.unread) .row-title b {
+  font-weight: 700;
+}
+
+.conv-list .swipe-action {
+  min-height: var(--touch);
+}
+
+.conv-list .swipe-actions:not(:empty) {
+  gap: 2px;
 }
