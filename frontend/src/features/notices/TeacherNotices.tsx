@@ -49,6 +49,7 @@ export default function TeacherNotices() {
                 <h2>
                   우리 반 공지사항 <span className="count">{data.length}</span>
                 </h2>
+                <BoardTabs base={BASE} active="notice" where="heading" />
                 <Link className="notice-create" to={`${BASE}/new`}>
                   ＋ 공지 작성
                 </Link>
@@ -82,7 +83,7 @@ export default function TeacherNotices() {
           element={
             <div>
               <BoardTabs base={BASE} active="faq" />
-              <FaqBoard editable />
+              <FaqBoard editable tabs={<BoardTabs base={BASE} active="faq" where="heading" />} />
             </div>
           }
         />

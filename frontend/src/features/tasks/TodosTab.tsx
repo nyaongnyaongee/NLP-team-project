@@ -21,6 +21,7 @@ export default function TodosTab() {
         <h2>
           오늘의 할 일 {!loading && !error && <span className="count">{remaining}</span>}
         </h2>
+        <PlanTabs active="todos" where="heading" />
         {!adding && (
           <button type="button" className="manual-add" onClick={() => setAdding(true)}>
             ＋ 할 일 추가
