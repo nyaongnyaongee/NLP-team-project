@@ -37,11 +37,13 @@ export default function MonthCalendar<T extends Dated>({
   loading,
   renderItem,
   emptyAction,
+  aside,
 }: {
   items: T[]
   loading: boolean
   renderItem: (item: T) => ReactNode
   emptyAction?: ReactNode // 고른 날에 일정이 없을 때 보일 단추 (교사: 「＋ 일정 추가」)
+  aside?: (selected: string | null) => ReactNode // 주면 옆 칸(휴대폰은 달력 아래)에 목록 대신 이것 (교사: 일정 추가 폼)
 }) {
   const [todayKey] = useState(() => kstDateKey(new Date())) // 화면을 연 날 기준 (그리는 동안 바뀌지 않게)
   const [cursor, setCursor] = useState(todayMonth)
@@ -75,6 +77,7 @@ export default function MonthCalendar<T extends Dated>({
     if (!c.inMonth) setCursor({ y: c.y, m: c.m })
   }
 
+  const asideContent = aside?.(selected)
   const selectedItems = selected ? (byDay.get(selected) ?? []) : []
   const selectedLabel = selected
     ? `${Number(selected.slice(5, 7))}월 ${Number(selected.slice(8, 10))}일 (${WEEKDAYS[new Date(`${selected}T00:00:00Z`).getUTCDay()]})`
@@ -147,7 +150,8 @@ export default function MonthCalendar<T extends Dated>({
       </div>
 
       <div className="mcal-side">
-        {selected && (
+        {asideContent}
+        {!asideContent && selected && (
           <div className="mcal-day-list">
             <div className="section-title">
               <h3>{selectedLabel}</h3>
@@ -160,7 +164,7 @@ export default function MonthCalendar<T extends Dated>({
           </div>
         )}
 
-        {undated.length > 0 && (
+        {!asideContent && undated.length > 0 && (
           <div className="mcal-day-list">
             <div className="section-title">
               <h3>날짜 미정</h3>
