@@ -34,7 +34,7 @@ export default function ParentNotices() {
               <div className="eyebrow">CLASS NOTICE BOARD</div>
               <div className="notice-heading">
                 <h2>
-                  공지사항 <span className="count">{notices.length}</span>
+                  우리 반 공지사항 <span className="count">{notices.length}</span>
                 </h2>
               </div>
               {loading && <p className="loading">불러오는 중</p>}
