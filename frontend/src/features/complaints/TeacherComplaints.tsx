@@ -95,6 +95,8 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
       <div className="eyebrow">COMPLAINT HANDOFF</div>
       <h2>민원 이관</h2>
       <p className="sub">말투 정제를 넘어 부당한 요구로 느껴진 대화를 민원담당자에게 전달할 수 있습니다.</p>
+      {/* PC 세 칸 묶음 (담당자 채팅 · 안내 | 새 신청서 | 내 이관 신청). 휴대폰에선 display: contents 라 상자가 없다 (design/desktop.css) */}
+      <div className="tc-col tc-side">
       <div className="teacher-support-entry">
         <div className="teacher-support-heading">
           <h3>담당자와의 채팅</h3>
@@ -120,6 +122,7 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
       <div className="report-policy">
         <b>선택한 대화의 원문도 담당자에게 전달됩니다.</b>
         <p>교사에게는 정제되어 보였던 학부모 메시지도 담당자는 원문과 함께 확인합니다. 신청 사유와 대화 내용을 토대로 AI가 근거 보고서를 작성합니다.</p>
+      </div>
       </div>
 
       <form className="complaint-form" onSubmit={(event) => void onSubmit(event)}>
@@ -166,6 +169,7 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
         </button>
       </form>
 
+      <div className="tc-col tc-history">
       {successId !== null && <p className="report-receipt" role="status">민원 #{successId} 신청이 접수되었습니다. 담당자가 신청서를 열면 진행 중으로 바뀝니다.</p>}
       <div className="complaint-page-heading">
         <h3>내 이관 신청</h3>
@@ -198,6 +202,7 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
           </li>
         ))}
       </ul>
+      </div>
     </section>
   )
 }
