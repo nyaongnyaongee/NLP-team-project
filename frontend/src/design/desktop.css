@@ -1225,4 +1225,65 @@
   .compose-home .example-chips button.template-item:hover .template-arrow {
     color: var(--primary);
   }
+
+  /* ═════ 화면 머리 통일: 모든 화면이 [제목 한 줄 40px] + 16px 뒤에 흰 판 → 흰 판 시작 높이가 같다 ═════
+     탭은 제목 줄 안으로 (제목 위 탭은 PC 에서 숨김), 설명 줄 · 두 줄 인사는 PC 에서 한 줄로 */
+  .board-tabs.tabs-above {
+    display: none;
+  }
+  .board-tabs.tabs-heading {
+    display: inline-flex;
+    margin: 0 0 0 var(--sp-2);
+  }
+  .content .tool-heading,
+  .content .notice-heading {
+    justify-content: flex-start;
+    min-height: 40px;
+    height: 40px;
+    margin: 0 0 var(--sp-4);
+  }
+  .content .tool-heading > h2,
+  .content .notice-heading > h2 {
+    margin: 0;
+    line-height: 40px;
+  }
+  .content .tool-heading > :is(.manual-add, .notice-create, .new-conv),
+  .content .notice-heading > :is(.manual-add, .notice-create, .new-conv) {
+    margin-left: auto;
+  }
+  .faq-sub,
+  .teacher-complaints > h2 + .sub {
+    display: none;
+  }
+  .teacher-complaints > h2 {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin: 0 0 var(--sp-4);
+    line-height: 40px;
+  }
+  /* 글쓰기 인사: 두 줄 + 설명 → 제목 한 줄 */
+  .compose-home .hero-title {
+    min-height: 40px;
+    margin: 0 0 var(--sp-4);
+    font-size: 1.5rem;
+    line-height: 40px;
+  }
+  .compose-home .hero-title br {
+    display: none;
+  }
+  .compose-home .hero-title + .sub {
+    display: none;
+  }
+  /* 공지 상세: 학부모는 「‹ 공지사항」 줄이 제목 줄 자리, 교사는 그 자리를 비워 같은 높이에서 시작 */
+  .content :has(> .notice-split) > .back {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin: 0 0 var(--sp-4);
+    padding: 0;
+  }
+  .notice-split:first-child {
+    margin-top: 56px;
+  }
 }

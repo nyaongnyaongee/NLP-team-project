@@ -50,3 +50,8 @@ h2 .count {
   background: var(--surface-sub);
   border-color: var(--ios-hairline);
 }
+
+/* 제목 줄 안의 탭은 PC 전용 (desktop.css 가 켬). 휴대폰은 제목 위의 탭 */
+.board-tabs.tabs-heading {
+  display: none;
+}

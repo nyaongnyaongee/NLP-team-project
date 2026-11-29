@@ -18,6 +18,7 @@ export default function CalendarTab() {
       <div className="eyebrow">MY CALENDAR</div>
       <div className="tool-heading">
         <h2>내 일정</h2>
+        <PlanTabs active="calendar" where="heading" />
         {!adding && (
           <button type="button" className="manual-add" onClick={() => setAdding(true)}>
             ＋ 일정 추가

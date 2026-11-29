@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { deleteFaq, listFaqs } from '../../api/faqs'
 import type { Faq } from '../../api/types'
 import { useFaqSync } from '../../realtime/useFaqSync'
@@ -11,7 +11,7 @@ const NONE: Faq[] = []
 
 // 「자주 묻는 질문」 목록. 질문을 누르면 답이 펼쳐진다. 검색칸은 질문 · 답변을 함께 찾는다.
 // 교사(editable): [＋ Q&A 추가] · 고치기 · 지우기(두 번 눌러 지움). 학부모: 보기만.
-export default function FaqBoard({ editable }: { editable: boolean }) {
+export default function FaqBoard({ editable, tabs }: { editable: boolean; tabs?: ReactNode }) {
   const { data, setData, loaded, error, refresh } = useResource(listFaqs, NONE)
   useFaqSync(refresh)
   const [query, setQuery] = useState('')
@@ -47,13 +47,14 @@ export default function FaqBoard({ editable }: { editable: boolean }) {
     <div className="faq-board">
       <div className="notice-heading">
         <h2>자주 묻는 질문</h2>
+        {tabs}
         {editable && !adding && (
           <button type="button" className="notice-create" onClick={() => setAdding(true)}>
             ＋ Q&A 추가
           </button>
         )}
       </div>
-      <p className="sub">
+      <p className="sub faq-sub">
         {editable ? '＋ Q&A 추가에서 대화를 고르면 그 대화를 보고 초안을 써 줘요.' : '선생님께 묻기 전에 먼저 찾아보세요.'}
       </p>
       {adding && (

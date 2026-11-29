@@ -38,6 +38,7 @@ export default function ParentNotices() {
                 <h2>
                   우리 반 공지사항 <span className="count">{notices.length}</span>
                 </h2>
+                <BoardTabs base={BASE} active="notice" where="heading" />
               </div>
               {loading && <p className="loading">불러오는 중</p>}
               {error && <p className="alert" role="alert">{error}</p>}
@@ -75,7 +76,7 @@ export default function ParentNotices() {
           element={
             <div>
               <BoardTabs base={BASE} active="faq" />
-              <FaqBoard editable={false} />
+              <FaqBoard editable={false} tabs={<BoardTabs base={BASE} active="faq" where="heading" />} />
             </div>
           }
         />
