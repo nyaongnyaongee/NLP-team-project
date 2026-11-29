@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useMatch, useNavigate } from 'react-router-dom'
 
-// also = 이 탭이 켜져 보일 다른 주소 하나 (예: 「할 일」 탭은 /teacher/calendar 에서도 켜짐)
+// also = 이 탭이 켜져 보일 다른 주소 하나 
 export type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean; badge?: number; also?: string }
 
 // 데모의 하단 탭(.bottom). 데모 CSS 가 .bottom button 에만 모양을 주므로 버튼으로 만들고, 누르면 주소를 바꾼다.

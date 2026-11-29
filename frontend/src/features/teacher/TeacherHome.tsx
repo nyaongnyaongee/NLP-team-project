@@ -4,7 +4,7 @@ import { listComplaintChats } from '../../api/complaints'
 import type { ComplaintChatSummary } from '../../api/types'
 import AppShell from '../../components/AppShell'
 import BottomNav, { type NavItem } from '../../components/BottomNav'
-import { ChatIcon, ComplaintIcon, NoticeIcon, StudentIcon, TodoIcon } from '../../components/icons'
+import { CalendarIcon, ChatIcon, ComplaintIcon, NoticeIcon, StudentIcon, TodoIcon } from '../../components/icons'
 import TeacherNotices from '../notices/TeacherNotices'
 import CalendarTab from '../tasks/CalendarTab'
 import TodosTab from '../tasks/TodosTab'
@@ -31,11 +31,12 @@ export default function TeacherHome() {
   const complaintUnread = complaintChats.reduce((n, chat) => n + (chat.unread_count ?? 0), 0)
   const todos = useOpenTodoCount()
   const nav: NavItem[] = [
-    { to: '/teacher', label: '대화', icon: <ChatIcon />, end: true, badge: unread },
-    { to: '/teacher/todos', label: '할 일', icon: <TodoIcon />, badge: todos ?? undefined, also: '/teacher/calendar' },
+    { to: '/teacher', label: '대화 목록', icon: <ChatIcon />, end: true, badge: unread },
+    { to: '/teacher/todos', label: '투두리스트', icon: <TodoIcon />, badge: todos ?? undefined },
+    { to: '/teacher/calendar', label: '캘린더', icon: <CalendarIcon /> },
     { to: '/teacher/students', label: '학생', icon: <StudentIcon /> },
-    { to: '/teacher/notices', label: '공지', icon: <NoticeIcon /> },
-    { to: '/teacher/complaints', label: '민원', icon: <ComplaintIcon />, badge: complaintUnread },
+    { to: '/teacher/notices', label: '공지사항', icon: <NoticeIcon /> },
+    { to: '/teacher/complaints', label: '민원 이관', icon: <ComplaintIcon />, badge: complaintUnread },
   ]
   return (
     <AppShell title="교사" nav={<BottomNav items={nav} label="교사 메뉴" />}>
