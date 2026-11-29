@@ -10,6 +10,8 @@ import BoardTabs from '../faq/BoardTabs'
 import NoticeComments from './NoticeComments'
 import NoticeView from './NoticeView'
 import { editedAfterSend } from './noticeEdited'
+import EmptyState from '../../components/EmptyState'
+import { NoticeIcon } from '../../components/icons'
 
 const NO_NOTICES: Notice[] = []
 const BASE = '/parent/notices'
@@ -33,12 +35,17 @@ export default function ParentNotices() {
               <BoardTabs base={BASE} active="notice" />
               <div className="eyebrow">CLASS NOTICE BOARD</div>
               <div className="notice-heading">
-                <h2>공지사항</h2>
+                <h2>
+                  우리 반 공지사항 <span className="count">{notices.length}</span>
+                </h2>
+                <BoardTabs base={BASE} active="notice" where="heading" />
               </div>
-              <p className="sub">{notices.length}개</p>
               {loading && <p className="loading">불러오는 중</p>}
               {error && <p className="alert" role="alert">{error}</p>}
-              {!loading && !error && notices.length === 0 && <div className="empty">게시된 공지가 없어요</div>}
+              <div className="page-panel">
+              {!loading && !error && notices.length === 0 && <EmptyState icon={<NoticeIcon />} title="아직 올라온 공지가 없어요" ghost={2}>
+                  선생님이 공지를 올리면 여기에 모이고, 알림으로도 알려 드려요.
+                </EmptyState>}
               {notices.map((n) => (
                 <article key={n.id} className="notice-card">
                   <Link className="notice-link" to={`${BASE}/${n.id}`}>
@@ -60,6 +67,7 @@ export default function ParentNotices() {
                   </div>
                 </article>
               ))}
+              </div>
             </div>
           }
         />
@@ -68,7 +76,7 @@ export default function ParentNotices() {
           element={
             <div>
               <BoardTabs base={BASE} active="faq" />
-              <FaqBoard editable={false} />
+              <FaqBoard editable={false} tabs={<BoardTabs base={BASE} active="faq" where="heading" />} />
             </div>
           }
         />
@@ -88,10 +96,15 @@ function ParentNoticeDetail({ notices, loading }: { notices: Notice[]; loading: 
         ‹ 공지사항
       </Link>
       {notice ? (
-        <>
-          <NoticeView notice={notice} />
-          <NoticeComments noticeId={notice.id} />
-        </>
+        // PC: 왼쪽 공지 판 | 오른쪽 댓글 판. 휴대폰은 위아래 (notice-split 은 display: contents)
+        <div className="notice-split">
+          <div className="notice-split-main">
+            <NoticeView notice={notice} />
+          </div>
+          <div className="notice-split-side">
+            <NoticeComments noticeId={notice.id} />
+          </div>
+        </div>
       ) : <p className="alert" role="alert">찾을 수 없습니다</p>}
     </div>
   )

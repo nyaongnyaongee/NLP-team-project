@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { getScroller, onScrollerScroll } from './scroller'
 import { isDesktopNow, useIsDesktop } from './useIsDesktop'
+import EmptyState from './EmptyState'
+import { ChatIcon } from './icons'
 
 // root 안에서 top 아래에서 시작하는 첫 요소. 감싸는 상자보다 그 안의 가장 안쪽 것을 고른다
 // (상자를 기준으로 잡으면, 화면 모드에 따라 상자 안에 생기는 것만큼 읽던 글이 밀린다).
@@ -74,7 +76,13 @@ export default function SplitView({
     <div className="split">
       {isDesktop || !detail ? <div className="split-pane split-list">{list}</div> : null}
       <div className="split-pane split-detail" ref={detailRef}>
-        {detail ?? (isDesktop ? <p className="empty split-placeholder">{placeholder}</p> : null)}
+        {detail ?? (isDesktop ? (
+          <div className="split-placeholder">
+            <EmptyState size="inline" icon={<ChatIcon />} title={placeholder}>
+              목록에서 하나를 고르면 이 자리에 내용이 열려요.
+            </EmptyState>
+          </div>
+        ) : null)}
       </div>
     </div>
   )

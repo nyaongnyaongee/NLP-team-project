@@ -5,13 +5,14 @@ import type { ComplaintCaseDetail, ComplaintCaseSummary, ComplaintChannel, Compl
 import AppShell from '../../components/AppShell'
 import BottomNav, { type NavItem } from '../../components/BottomNav'
 import SplitView from '../../components/SplitView'
-import { ChatIcon, ComplaintIcon } from '../../components/icons'
+import { ChatIcon, ComplaintIcon, InboxIcon } from '../../components/icons'
 import { useSync } from '../../realtime/useSync'
 import { formatTime } from '../chat/formatTime'
 import { useResource } from '../chat/useResource'
 import ComplaintChatThread from '../complaints/ComplaintChatThread'
 import { STATUS_TONE } from '../complaints/statusTone'
 import '../../design/team-badges.css'
+import EmptyState from '../../components/EmptyState'
 
 const EMPTY_CASES: ComplaintCaseSummary[] = []
 const EMPTY_CHATS: ComplaintChatSummary[] = []
@@ -31,8 +32,8 @@ export default function TeamHome() {
   const teacherUnread = teacherChats.reduce((total, chat) => total + chat.unread_count, 0)
   const nav: NavItem[] = [
     { to: '/team', label: '신청서', icon: <ComplaintIcon />, end: true },
-    { to: '/team/parent-chats', label: '학부모채팅', icon: <ChatIcon />, badge: parentUnread },
-    { to: '/team/teacher-chats', label: '교사채팅', icon: <ChatIcon />, badge: teacherUnread },
+    { to: '/team/parent-chats', label: '학부모 채팅', icon: <ChatIcon />, badge: parentUnread },
+    { to: '/team/teacher-chats', label: '교사 채팅', icon: <ChatIcon />, badge: teacherUnread },
   ]
   return (
     <AppShell title="민원담당자" nav={<BottomNav items={nav} label="민원담당자 메뉴" />}>
@@ -69,7 +70,7 @@ function TeamApplications() {
           {STATUS_LABEL[status]} <span>{cases.filter((item) => item.status === status).length}</span>
         </button>)}
       </div>
-      {loaded && shown.length === 0 && <p className="empty">{STATUS_LABEL[filter]} 신청서가 없습니다.</p>}
+      {loaded && shown.length === 0 && <EmptyState size="inline" icon={<InboxIcon />} title={`${STATUS_LABEL[filter]} 신청서가 없어요`}>교사가 민원 이관을 신청하면 여기에 들어와요.</EmptyState>}
       <ul className="plain-list complaint-case-list">
         {shown.map((complaint) => <li key={complaint.id}>
           {/* 자동으로 고르지 않는다: 신청서를 읽으면 서버가 접수됨 → 진행 중으로 바꾼다. 다른 것으로 옮길 때는 기록을 바꿔치기 */}
@@ -103,16 +104,16 @@ function EvidenceReference({ evidence, children }: { evidence: ComplaintEvidence
   </a><p>“{evidence.quote}”</p>{children}</li>
 }
 
-function ReportView({ report, conversationCount }: {
+type EvidenceKind = 'rude' | 'repeated'
+
+// 보고서 왼쪽: 제목 · 대화 요약 · 건수(거친 표현 · 반복 요구 근거 열기). 근거는 오른쪽 칸의 ReportEvidence 에 열린다.
+function ReportSummary({ report, conversationCount, openEvidence, onToggle }: {
   report: ComplaintReport
   conversationCount: number
+  openEvidence: EvidenceKind | null
+  onToggle: (kind: EvidenceKind) => void
 }) {
-  const [openEvidence, setOpenEvidence] = useState<'rude' | 'repeated' | null>(null)
-  const toggleEvidence = (kind: 'rude' | 'repeated') => {
-    setOpenEvidence((current) => current === kind ? null : kind)
-  }
-
-  return <section className="complaint-report" aria-label="AI 민원 근거 보고서">
+  return <section className="complaint-report" aria-label="AI 민원 근거 보고서 요약">
     <div className="complaint-report-heading">
       <span className="eyebrow">AI EVIDENCE REPORT</span>
       <h3>AI 민원 근거 보고서</h3>
@@ -122,26 +123,23 @@ function ReportView({ report, conversationCount }: {
       <h4>대화 요약</h4>
       <p>{report.summary}</p>
     </div>
-    <section className="complaint-reason-evidence" aria-labelledby="complaint-reason-evidence-title">
-      <div className="complaint-evidence-heading">
-        <span className="tag">핵심 근거</span>
-        <h4 id="complaint-reason-evidence-title">교사 신청 사유를 뒷받침하는 대화</h4>
-      </div>
-      {report.reason_evidence.length === 0 ? <p className="info">대화 원문에서 직접 확인된 근거가 없습니다. 교사가 적은 사유와 원문 기록을 함께 검토해 주세요.</p> :
-        <ol className="report-evidence complaint-reason-list">{report.reason_evidence.map((evidence) => <EvidenceReference key={`${evidence.message_id}-${evidence.quote}`} evidence={evidence}>
-          <p className="complaint-evidence-explanation">{evidence.explanation}</p></EvidenceReference>)}</ol>}
-    </section>
     <div className="report-metrics complaint-metrics" aria-label="분석 건수">
       <div><strong>{conversationCount}</strong><span>이관한 대화</span></div>
       <button type="button" className="complaint-metric-toggle" aria-expanded={openEvidence === 'rude'}
-        aria-controls="complaint-rude-evidence" onClick={() => toggleEvidence('rude')}>
-        <strong>{report.rude_messages}</strong><span>거친 표현 메시지</span><small>{openEvidence === 'rude' ? '근거 닫기 ↑' : '근거 보기 ↓'}</small>
+        aria-controls="complaint-rude-evidence" onClick={() => onToggle('rude')}>
+        <strong>{report.rude_messages}</strong><span>거친 표현 메시지</span><small>{openEvidence === 'rude' ? '근거 닫기' : '근거 보기'}</small>
       </button>
       <button type="button" className="complaint-metric-toggle" aria-expanded={openEvidence === 'repeated'}
-        aria-controls="complaint-repeated-evidence" onClick={() => toggleEvidence('repeated')}>
-        <strong>{report.repeated_demands_count}</strong><span>반복 요구 메시지</span><small>{openEvidence === 'repeated' ? '근거 닫기 ↑' : '근거 보기 ↓'}</small>
+        aria-controls="complaint-repeated-evidence" onClick={() => onToggle('repeated')}>
+        <strong>{report.repeated_demands_count}</strong><span>반복 요구 메시지</span><small>{openEvidence === 'repeated' ? '근거 닫기' : '근거 보기'}</small>
       </button>
     </div>
+  </section>
+}
+
+// 보고서 오른쪽: 핵심 근거 + (건수에서 연) 거친 표현 · 반복 요구 근거
+function ReportEvidence({ report, openEvidence }: { report: ComplaintReport; openEvidence: EvidenceKind | null }) {
+  return <>
     <section id="complaint-rude-evidence" className="complaint-secondary-evidence" aria-label="거친 표현 근거" hidden={openEvidence !== 'rude'}>
       <h4>거친 표현 근거</h4>
       {report.rude_evidence.length === 0 ? <p className="info">확인된 거친 표현 근거가 없습니다.</p> :
@@ -155,7 +153,16 @@ function ReportView({ report, conversationCount }: {
           <ol className="report-evidence">{item.evidence.map((evidence) => <EvidenceReference key={evidence.message_id} evidence={evidence} />)}</ol>
         </div>)}
     </section>
-  </section>
+    <section className="complaint-reason-evidence" aria-labelledby="complaint-reason-evidence-title">
+      <div className="complaint-evidence-heading">
+        <span className="tag">핵심 근거</span>
+        <h4 id="complaint-reason-evidence-title">교사 신청 사유를 뒷받침하는 대화</h4>
+      </div>
+      {report.reason_evidence.length === 0 ? <p className="info">대화 원문에서 직접 확인된 근거가 없습니다. 교사가 적은 사유와 원문 기록을 함께 검토해 주세요.</p> :
+        <ol className="report-evidence complaint-reason-list">{report.reason_evidence.map((evidence) => <EvidenceReference key={`${evidence.message_id}-${evidence.quote}`} evidence={evidence}>
+          <p className="complaint-evidence-explanation">{evidence.explanation}</p></EvidenceReference>)}</ol>}
+    </section>
+  </>
 }
 
 function TeamApplicationDetail({ caseId, onBack }: { caseId: number; onBack: () => void }) {
@@ -167,6 +174,8 @@ function TeamApplicationDetail({ caseId, onBack }: { caseId: number; onBack: () 
   const [finishError, setFinishError] = useState<string | null>(null)
   const [retrying, setRetrying] = useState(false)
   const [retryError, setRetryError] = useState<string | null>(null)
+  const [openEvidence, setOpenEvidence] = useState<EvidenceKind | null>(null)
+  const toggleEvidence = (kind: EvidenceKind) => setOpenEvidence((current) => current === kind ? null : kind)
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000)
@@ -212,40 +221,48 @@ function TeamApplicationDetail({ caseId, onBack }: { caseId: number; onBack: () 
       <h2>민원 이관 신청서</h2>
       <p className="sub">{complaint.teacher_name} 선생님 · {complaint.parent_name} 학부모 · {formatTime(complaint.created_at)}</p>
       <span className={`tag ${STATUS_TONE[complaint.status]}`}>{STATUS_LABEL[complaint.status]}</span>
-      <section className="report-section complaint-submitted-reason"><h3>교사가 작성한 이관 사유</h3><p className="report-reason">{complaint.reason}</p></section>
-      {complaint.report_status === 'pending' && <p className="report-policy">AI가 선택된 대화를 분석해 보고서를 작성하고 있습니다.</p>}
-      {complaint.report_status === 'failed' && <p className="alert" role="alert">보고서를 작성하지 못했습니다. {complaint.report_error ?? ''}</p>}
-      {canRetry && <div className="complaint-report-failed">
-        <button type="button" className="outline" onClick={() => void retry()} disabled={retrying}>{retrying ? '다시 만드는 중…' : '보고서 다시 만들기'}</button>
-        {retryError && <p className="alert" role="alert">{retryError}</p>}
-      </div>}
-      {complaint.report && <ReportView report={complaint.report}
-        conversationCount={complaint.conversations.length} />}
-      <section className="report-section complaint-transcript-section"><h3>선택된 대화 · 원문 기록</h3>
-        <p className="info">교사에게 정제되어 보인 메시지도 여기서는 학부모 원문과 전달된 문장을 구분해 확인할 수 있습니다.</p>
-        {complaint.conversations.map((conversation) => <details key={conversation.id} className="report-conversation" open>
-          <summary>대화 #{conversation.id} · {conversation.student_name}
-            <small>{conversation.status === 'open' ? '진행 중' : '종료됨'} · 메시지 {conversation.messages.length}건</small>
-          </summary>
-          {conversation.messages.map((message) => <article key={message.id} className="report-message" id={`complaint-message-${message.id}`}>
-            <div className="report-message-head"><b>{message.who === 'parent' ? '학부모' : '교사'}</b><time dateTime={message.created_at}>{formatTime(message.created_at)}</time></div>
-            {message.who === 'parent' ? <>
-              <div className="report-original"><span>학부모 원문</span><p>{message.raw_text ?? message.text ?? '원문 없음'}</p></div>
-              <div className="report-displayed"><span>교사에게 전달된 문장</span>
-                <p>{message.status === 'done' ? (message.refined_text ?? message.raw_text ?? '내용 없음') : '정제 중이거나 전달되지 않은 메시지'}</p>
-              </div>
-            </> : <div className="report-teacher"><span>교사의 최종 답장</span><p>{message.text ?? message.raw_text ?? ''}</p></div>}
-          </article>)}
-        </details>)}
-      </section>
-      <div className="complaint-detail-actions">
-        <Link to={`/team/parent-chats?case=${complaint.id}`} className="outline">학부모 채팅 ›</Link>
-        <Link to={`/team/teacher-chats?case=${complaint.id}`} className="outline">교사 채팅 ›</Link>
+      {/* 두 칸 (PC): 왼쪽 사유 · 요약 · 건수 · 처리 | 오른쪽 근거 · 원문 기록. 휴대폰은 위에서 아래로 (case-col 은 display: contents) */}
+      <div className="case-cols">
+        <div className="case-col case-col-main">
+          <section className="report-section complaint-submitted-reason"><h3>교사가 작성한 이관 사유</h3><p className="report-reason">{complaint.reason}</p></section>
+          {complaint.report_status === 'pending' && <p className="report-policy">AI가 선택된 대화를 분석해 보고서를 작성하고 있습니다.</p>}
+          {complaint.report_status === 'failed' && <p className="alert" role="alert">보고서를 작성하지 못했습니다. {complaint.report_error ?? ''}</p>}
+          {canRetry && <div className="complaint-report-failed">
+            <button type="button" className="outline" onClick={() => void retry()} disabled={retrying}>{retrying ? '다시 만드는 중…' : '보고서 다시 만들기'}</button>
+            {retryError && <p className="alert" role="alert">{retryError}</p>}
+          </div>}
+          {complaint.report && <ReportSummary report={complaint.report} conversationCount={complaint.conversations.length}
+            openEvidence={openEvidence} onToggle={toggleEvidence} />}
+          <div className="complaint-detail-actions">
+            <Link to={`/team/parent-chats?case=${complaint.id}`} className="outline">학부모 채팅 ›</Link>
+            <Link to={`/team/teacher-chats?case=${complaint.id}`} className="outline">교사 채팅 ›</Link>
+          </div>
+          {finishError && <p className="alert" role="alert">{finishError}</p>}
+          {complaint.status !== 'completed' && <button type="button" className="primary case-finish" onClick={() => void finish()} disabled={finishing}>
+            {finishing ? '처리 중…' : '처리 완료'}
+          </button>}
+        </div>
+        <div className="case-col case-col-evidence">
+          {complaint.report && <ReportEvidence report={complaint.report} openEvidence={openEvidence} />}
+          <section className="report-section complaint-transcript-section"><h3>선택된 대화 · 원문 기록</h3>
+            <p className="info">교사에게 정제되어 보인 메시지도 여기서는 학부모 원문과 전달된 문장을 구분해 확인할 수 있습니다.</p>
+            {complaint.conversations.map((conversation) => <details key={conversation.id} className="report-conversation" open>
+              <summary>대화 #{conversation.id} · {conversation.student_name}
+                <small>{conversation.status === 'open' ? '진행 중' : '종료됨'} · 메시지 {conversation.messages.length}건</small>
+              </summary>
+              {conversation.messages.map((message) => <article key={message.id} className="report-message" id={`complaint-message-${message.id}`}>
+                <div className="report-message-head"><b>{message.who === 'parent' ? '학부모' : '교사'}</b><time dateTime={message.created_at}>{formatTime(message.created_at)}</time></div>
+                {message.who === 'parent' ? <>
+                  <div className="report-original"><span>학부모 원문</span><p>{message.raw_text ?? message.text ?? '원문 없음'}</p></div>
+                  <div className="report-displayed"><span>교사에게 전달된 문장</span>
+                    <p>{message.status === 'done' ? (message.refined_text ?? message.raw_text ?? '내용 없음') : '정제 중이거나 전달되지 않은 메시지'}</p>
+                  </div>
+                </> : <div className="report-teacher"><span>교사의 최종 답장</span><p>{message.text ?? message.raw_text ?? ''}</p></div>}
+              </article>)}
+            </details>)}
+          </section>
+        </div>
       </div>
-      {finishError && <p className="alert" role="alert">{finishError}</p>}
-      {complaint.status !== 'completed' && <button type="button" className="primary" onClick={() => void finish()} disabled={finishing}>
-        {finishing ? '처리 중…' : '처리 완료'}
-      </button>}
     </>}
   </section>
 }
@@ -267,16 +284,16 @@ function TeamChatTab({ channel }: { channel: ComplaintChannel }) {
   </> : null
   const shown = chats.filter((chat) => chat.status === filter)
   const list = <section className="complaint-page">
-    <div className="eyebrow">SCHOOL SUPPORT TEAM</div><h2>{label}채팅</h2>
+    <div className="eyebrow">SCHOOL SUPPORT TEAM</div><h2>{label} 채팅</h2>
     <p className="sub">민원 신청서별로 {label}와 직접 대화합니다. 처리 완료된 대화는 읽기만 가능합니다.</p>
     {!loaded && !error && <p className="loading">채팅 목록 불러오는 중</p>}
     {error && <p className="alert" role="alert">{error}</p>}
-    <div className="complaint-status-tabs" role="group" aria-label={`${label}채팅 상태`}>
+    <div className="complaint-status-tabs" role="group" aria-label={`${label} 채팅 상태`}>
       {CHAT_STATUSES.map((status) => <button key={status} type="button" className={filter === status ? 'active' : ''} onClick={() => setFilter(status)}>
         {STATUS_LABEL[status]} <span>{chats.filter((chat) => chat.status === status).length}</span>
       </button>)}
     </div>
-    {loaded && shown.length === 0 && <p className="empty">{STATUS_LABEL[filter]} {label}채팅이 없습니다.</p>}
+    {loaded && shown.length === 0 && <EmptyState size="inline" icon={<ChatIcon />} title={`${STATUS_LABEL[filter]} ${label} 채팅이 없어요`}>신청서를 열고 「채팅」을 시작하면 여기에 모여요.</EmptyState>}
     <ul className="plain-list line-list complaint-case-list">{shown.map((chat) => <li key={chat.case_id}>
       <button type="button" className="report-card" aria-current={chat.case_id === selected?.case_id ? 'true' : undefined}
         onClick={() => setParams({ case: String(chat.case_id) }, { replace: selectedId !== null })}>

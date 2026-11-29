@@ -1,15 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { deleteFaq, listFaqs } from '../../api/faqs'
 import type { Faq } from '../../api/types'
 import { useFaqSync } from '../../realtime/useFaqSync'
 import { useResource } from '../chat/useResource'
 import FaqEditor from './FaqEditor'
+import EmptyState from '../../components/EmptyState'
+import { QuestionIcon } from '../../components/icons'
 
 const NONE: Faq[] = []
 
 // 「자주 묻는 질문」 목록. 질문을 누르면 답이 펼쳐진다. 검색칸은 질문 · 답변을 함께 찾는다.
 // 교사(editable): [＋ Q&A 추가] · 고치기 · 지우기(두 번 눌러 지움). 학부모: 보기만.
-export default function FaqBoard({ editable }: { editable: boolean }) {
+export default function FaqBoard({ editable, tabs }: { editable: boolean; tabs?: ReactNode }) {
   const { data, setData, loaded, error, refresh } = useResource(listFaqs, NONE)
   useFaqSync(refresh)
   const [query, setQuery] = useState('')
@@ -45,13 +47,14 @@ export default function FaqBoard({ editable }: { editable: boolean }) {
     <div className="faq-board">
       <div className="notice-heading">
         <h2>자주 묻는 질문</h2>
+        {tabs}
         {editable && !adding && (
           <button type="button" className="notice-create" onClick={() => setAdding(true)}>
             ＋ Q&A 추가
           </button>
         )}
       </div>
-      <p className="sub">
+      <p className="sub faq-sub">
         {editable ? '＋ Q&A 추가에서 대화를 고르면 그 대화를 보고 초안을 써 줘요.' : '선생님께 묻기 전에 먼저 찾아보세요.'}
       </p>
       {adding && (
@@ -76,10 +79,20 @@ export default function FaqBoard({ editable }: { editable: boolean }) {
       {!loaded && !error && <p className="loading">불러오는 중</p>}
       {error && <p className="alert" role="alert">{error}</p>}
       {actionError && <p className="alert" role="alert">{actionError}</p>}
+      <div className="page-panel">
       {loaded && data.length === 0 && !adding && (
-        <div className="empty">{editable ? '등록한 Q&A 가 없어요' : '아직 등록된 질문이 없어요'}</div>
+        <EmptyState
+          icon={<QuestionIcon />}
+          title={editable ? '아직 등록한 Q&A 가 없어요' : '아직 등록된 질문이 없어요'}
+          ghost={3}
+          action={editable && <button type="button" className="empty-cta" onClick={() => setAdding(true)}>＋ Q&A 추가</button>}
+        >
+          {editable
+            ? '학부모님이 자주 묻는 대화를 고르면 AI가 질문과 답 초안을 써 드려요. 같은 질문에 여러 번 답하지 않아도 돼요.'
+            : '선생님이 자주 받는 질문과 답을 올리면 여기서 먼저 찾아볼 수 있어요.'}
+        </EmptyState>
       )}
-      {loaded && data.length > 0 && shown.length === 0 && <div className="empty">「{query.trim()}」 에 맞는 질문이 없어요</div>}
+      {loaded && data.length > 0 && shown.length === 0 && <EmptyState size="inline" icon={<QuestionIcon />} title={`「${query.trim()}」 에 맞는 질문이 없어요`}>다른 낱말로 찾아보세요.</EmptyState>}
       {shown.map((f) =>
         editingId === f.id ? (
           <FaqEditor
@@ -116,6 +129,7 @@ export default function FaqBoard({ editable }: { editable: boolean }) {
           </details>
         ),
       )}
+      </div>
     </div>
   )
 }
