@@ -74,7 +74,17 @@ export function toDateInput(value: string | null): string {
   return kstDateKey(value) ?? ''
 }
 
-// <input type="date"> 값 → 서버에 보낼 값. 빈 문자열은 날짜 지우기(null). 시각은 그날 00:00 (한국 시각).
-export function fromDateInput(date: string): string | null {
-  return date === '' ? null : `${date}T00:00:00+09:00`
+// <input type="time"> 에 넣을 값 "HH:MM". 날짜가 없거나 시각이 없는 일정(그날 00:00 = 종일)이면 빈 문자열.
+export function toTimeInput(value: string | null): string {
+  const d = parse(value)
+  if (d === null) return ''
+  const p = kstParts(d)
+  return p.h === '00' && p.min === '00' ? '' : `${p.h}:${p.min}`
+}
+
+// <input type="date"> (+ 선택한 <input type="time">) 값 → 서버에 보낼 값. 빈 날짜는 날짜 지우기(null).
+// 시각을 비우면 그날 00:00 (한국 시각, 화면에는 「종일」).
+export function fromDateInput(date: string, time = ''): string | null {
+  if (date === '') return null
+  return `${date}T${time === '' ? '00:00' : time}:00+09:00`
 }
