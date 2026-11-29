@@ -18,44 +18,77 @@
   color: var(--navy);
 }
 
-/* ── 숫자 띠: 한 장 안에 두 칸, 가운데 가는 줄 */
+/* ── 숫자 카드: 두 장, 아이콘 동그라미 + 이름 + 큰 숫자. 숫자가 있으면(hot) 파랗게 */
 .stat-strip {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin-top: 14px;
-  background: var(--white);
-  border: 0;
-  border-radius: var(--r-l);
-  overflow: hidden;
-  box-shadow: var(--ios-shadow);
 }
 .stat-strip button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  min-height: 52px;
-  padding: 0 var(--sp-4);
-  border: 0;
-  background: none;
+  gap: var(--sp-3);
+  min-height: 72px;
+  padding: var(--sp-3) 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-l);
+  background: var(--white);
+  box-shadow: var(--ios-shadow);
   color: var(--secondary);
-  font-size: var(--fs-label);
-  font-weight: 600;
   text-align: left;
-}
-.stat-strip button + button {
-  border-left: 1px solid var(--border);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
 }
 .stat-strip button:hover {
-  background: var(--light-blue);
+  border-color: var(--tint-border);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.06);
 }
-.stat-strip strong {
-  font-size: var(--fs-title-2);
-  font-weight: 700;
+.stat-strip button:active {
+  transform: scale(0.98);
+}
+.stat-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-m);
+  background: var(--fill);
   color: var(--text-3);
 }
+.stat-icon svg {
+  width: 21px;
+  height: 21px;
+}
+.stat-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.stat-text > span {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.stat-strip strong {
+  font-size: var(--fs-title-1);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-3);
+}
+.stat-strip strong small {
+  margin-left: 2px;
+  font-size: var(--fs-caption);
+  font-weight: 650;
+}
 .stat-strip button.hot {
+  background: var(--light-blue);
+  border-color: var(--tint-border);
   color: var(--navy);
+}
+.stat-strip button.hot .stat-icon {
+  background: var(--primary);
+  color: var(--white);
 }
 .stat-strip button.hot strong {
   color: var(--primary-strong);

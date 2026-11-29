@@ -73,3 +73,13 @@ export const RefreshIcon = () => (
     <path d="M20 4v5h-5" />
   </Icon>
 )
+
+// 헤드셋: 학부모 하단 「담당자」 (민원 담당자와 대화) — 「대화」 말풍선과 구별
+export const HeadsetIcon = () => (
+  <Icon>
+    <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+    <rect x="3" y="13" width="4" height="6" rx="1.5" />
+    <rect x="17" y="13" width="4" height="6" rx="1.5" />
+    <path d="M19 19v.5a2.5 2.5 0 0 1-2.5 2.5H13" />
+  </Icon>
+)

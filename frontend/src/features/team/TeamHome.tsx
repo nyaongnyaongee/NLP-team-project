@@ -31,8 +31,8 @@ export default function TeamHome() {
   const teacherUnread = teacherChats.reduce((total, chat) => total + chat.unread_count, 0)
   const nav: NavItem[] = [
     { to: '/team', label: '신청서', icon: <ComplaintIcon />, end: true },
-    { to: '/team/parent-chats', label: '학부모채팅', icon: <ChatIcon />, badge: parentUnread },
-    { to: '/team/teacher-chats', label: '교사채팅', icon: <ChatIcon />, badge: teacherUnread },
+    { to: '/team/parent-chats', label: '학부모 채팅', icon: <ChatIcon />, badge: parentUnread },
+    { to: '/team/teacher-chats', label: '교사 채팅', icon: <ChatIcon />, badge: teacherUnread },
   ]
   return (
     <AppShell title="민원담당자" nav={<BottomNav items={nav} label="민원담당자 메뉴" />}>
@@ -267,16 +267,16 @@ function TeamChatTab({ channel }: { channel: ComplaintChannel }) {
   </> : null
   const shown = chats.filter((chat) => chat.status === filter)
   const list = <section className="complaint-page">
-    <div className="eyebrow">SCHOOL SUPPORT TEAM</div><h2>{label}채팅</h2>
+    <div className="eyebrow">SCHOOL SUPPORT TEAM</div><h2>{label} 채팅</h2>
     <p className="sub">민원 신청서별로 {label}와 직접 대화합니다. 처리 완료된 대화는 읽기만 가능합니다.</p>
     {!loaded && !error && <p className="loading">채팅 목록 불러오는 중</p>}
     {error && <p className="alert" role="alert">{error}</p>}
-    <div className="complaint-status-tabs" role="group" aria-label={`${label}채팅 상태`}>
+    <div className="complaint-status-tabs" role="group" aria-label={`${label} 채팅 상태`}>
       {CHAT_STATUSES.map((status) => <button key={status} type="button" className={filter === status ? 'active' : ''} onClick={() => setFilter(status)}>
         {STATUS_LABEL[status]} <span>{chats.filter((chat) => chat.status === status).length}</span>
       </button>)}
     </div>
-    {loaded && shown.length === 0 && <p className="empty">{STATUS_LABEL[filter]} {label}채팅이 없습니다.</p>}
+    {loaded && shown.length === 0 && <p className="empty">{STATUS_LABEL[filter]} {label} 채팅이 없습니다.</p>}
     <ul className="plain-list line-list complaint-case-list">{shown.map((chat) => <li key={chat.case_id}>
       <button type="button" className="report-card" aria-current={chat.case_id === selected?.case_id ? 'true' : undefined}
         onClick={() => setParams({ case: String(chat.case_id) }, { replace: selectedId !== null })}>

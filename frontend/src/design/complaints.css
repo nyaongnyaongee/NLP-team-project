@@ -1,17 +1,4 @@
 /* 민원 이관: 교사 신청서와 담당자 보고서·채팅. 기존 Sky Blue 토큰을 공유한다. */
-.bottom[aria-label='교사 메뉴'] {
-  overflow-x: auto;
-  scrollbar-width: none;
-  gap: 0;
-  padding-left: 2px;
-  padding-right: 2px;
-}
-.bottom[aria-label='교사 메뉴']::-webkit-scrollbar { display: none; }
-.bottom[aria-label='교사 메뉴'] button {
-  flex: 1 1 0;
-  min-width: var(--touch);
-  padding: 5px 0;
-}
 .bottom[aria-label='교사 메뉴'] button:last-child .badge,
 .complaint-unread-badge {
   background: var(--badge-red);
@@ -27,9 +14,9 @@
   background: var(--light-blue);
 }
 .teacher-support-heading { display: flex; align-items: center; gap: var(--sp-2); }
-.teacher-support-heading h2 {
+.teacher-support-heading h3 {
   margin: 0;
-  font-size: var(--fs-title-2);
+  font-size: var(--fs-title-3);
 }
 .teacher-support-entry > .sub {
   margin: 7px 0 var(--sp-3);
