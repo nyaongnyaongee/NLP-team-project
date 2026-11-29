@@ -648,4 +648,228 @@
     justify-self: start;
     align-self: flex-start;
   }
+
+  /* ═════ 다듬기: 왼쪽 막대 · 대화 목록 칸 · 민원 세 칸 · 공지 목록 ═════ */
+
+  /* 왼쪽 막대: 로고 아래 선, 메뉴 단추를 크게 · 띄워서, 아래 계정은 카드로 (위아래 무게를 맞춤) */
+  .phone:has(> .bottom) > .top > .brand-row {
+    padding: 28px 22px 22px;
+    border-bottom: 0.5px solid var(--ios-hairline);
+  }
+  .phone > .bottom {
+    gap: 6px;
+    padding: var(--sp-5) var(--sp-3);
+  }
+  .phone > .bottom::before {
+    content: '메뉴';
+    padding: 0 var(--sp-3) var(--sp-2);
+    font-size: var(--fs-badge);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-3);
+  }
+  .phone > .bottom button {
+    min-height: 50px;
+    padding: 0 14px;
+    gap: 14px;
+    border-radius: 14px;
+  }
+  .phone > .bottom .nav-label {
+    font-size: var(--fs-body);
+    font-weight: 600;
+  }
+  .phone > .bottom .ico,
+  .phone > .bottom .ico svg {
+    width: 22px;
+    height: 22px;
+  }
+  .phone:has(> .bottom) > .top > .topline {
+    margin: var(--sp-3);
+    padding: 14px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--surface-sub);
+    box-shadow: inset 0 0 0 0.5px var(--ios-hairline);
+  }
+  .phone:has(> .bottom) > .top .who {
+    font-size: var(--fs-label);
+    font-weight: 700;
+    color: var(--text-1);
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  /* 대화 목록 칸 (교사 · 학부모): 폰식 카드 대신 흰 칸에 줄로 나뉜 목록 */
+  .split-list:has(.conv-list) {
+    padding: 0;
+    background: var(--surface);
+  }
+  .split-list:has(.conv-list) > section > :not(.conv-list) {
+    margin-left: var(--sp-5);
+    margin-right: var(--sp-5);
+  }
+  .split-list:has(.conv-list) > section > :first-child {
+    margin-top: 24px;
+  }
+  .split-list .home-dash {
+    margin-bottom: var(--sp-4);
+  }
+  .split-list .home-greet {
+    font-size: var(--fs-title-2);
+    margin: 2px 0 var(--sp-3);
+  }
+  .split-list .stat-strip {
+    gap: var(--sp-2);
+    margin-top: 0;
+  }
+  .split-list .stat-strip button {
+    min-height: 0;
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: var(--r-m);
+    box-shadow: none;
+    border: 0.5px solid var(--ios-hairline);
+    background: var(--surface-sub);
+  }
+  .split-list .stat-strip .stat-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .split-list .stat-strip .stat-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .split-list .stat-strip strong {
+    font-size: var(--fs-title-3);
+  }
+  .split-list .filter-row {
+    margin-bottom: 0;
+    padding-bottom: var(--sp-3);
+  }
+  .split-list:has(.conv-list) .conv-list {
+    margin: 0;
+    border-top: 0.5px solid var(--ios-hairline);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .split-list .conv-list > li,
+  .split-list .conv-list .swipe {
+    margin: 0;
+    border-radius: 0;
+  }
+  .split-list .conv-list .swipe-front,
+  .split-list .conv-list .row.row-card {
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .split-list .conv-list .row.row-card {
+    padding: 14px var(--sp-5);
+    border: 0;
+    border-bottom: 0.5px solid var(--ios-hairline);
+  }
+  .split-list .conv-list .row.row-card:hover {
+    background: var(--row-hover);
+  }
+  .split-list .conv-list .swipe-front:has([aria-current='true']),
+  .split-list .conv-list .row.row-card:has([aria-current='true']) {
+    background: var(--tint);
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+  .split-list:has(.conv-list) .empty-state {
+    margin: var(--sp-4) var(--sp-5);
+  }
+
+  /* 교사 민원 이관 세 칸: 모두 같은 높이의 흰 카드 */
+  .teacher-complaints > .tc-col,
+  .teacher-complaints > .complaint-form {
+    align-self: stretch;
+    padding: var(--sp-5);
+    border-radius: var(--r-l);
+    background: var(--surface);
+    box-shadow: var(--ios-shadow);
+    border: 0;
+  }
+  .teacher-complaints > .tc-side {
+    gap: var(--sp-4);
+  }
+  .teacher-complaints > .tc-side > .teacher-support-entry,
+  .teacher-complaints > .tc-side > .report-policy {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .teacher-complaints > .tc-side > .report-policy {
+    margin-top: auto;
+    padding: var(--sp-4);
+    border-radius: var(--r-m);
+    background: var(--tint);
+  }
+  .teacher-complaints > .tc-history > .complaint-page-heading h3,
+  .teacher-complaints > .complaint-form > h3,
+  .teacher-complaints .teacher-support-heading h3 {
+    font-size: var(--fs-title-3);
+  }
+
+  /* 공지 목록 줄: 크게 — 제목 · 본문 3줄 미리보기 · 정보, 단추는 오른쪽 */
+  .page-panel > .notice-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--sp-6);
+    padding: var(--sp-6) 28px;
+  }
+  .page-panel > .notice-card > .notice-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 0;
+    min-width: 0;
+  }
+  .page-panel > .notice-card h3 {
+    margin: 4px 0 0;
+    font-size: var(--fs-title-2);
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text-1);
+  }
+  .page-panel > .notice-card .notice-link > p {
+    margin: 0;
+    max-width: 60em;
+    font-size: var(--fs-body-s);
+    line-height: 1.7;
+    color: var(--text-2);
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .page-panel > .notice-card .notice-link > small {
+    margin-top: 2px;
+    font-size: var(--fs-caption);
+    color: var(--text-3);
+  }
+  .page-panel > .notice-card > .nr-actions,
+  .page-panel > .notice-card > .notice-foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .page-panel > .notice-card > .nr-actions .nr-btn {
+    min-width: 88px;
+    justify-content: center;
+  }
+  .page-panel > .notice-card > .alert {
+    grid-column: 1 / -1;
+  }
 }
