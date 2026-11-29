@@ -47,7 +47,8 @@ export default function ConversationsTab() {
   }, [selectedId])
   const deleteFromList = async (id: number) => {
     await deleteOne(id)
-    if (selectedRef.current === id) navigate('.', { replace: true })
+    // 기록을 목록으로 바꿔치기하면 목록이 두 번 남아 뒤로 가기가 한 번 헛돈다. 「‹」 와 같은 방식으로 닫는다
+    if (selectedRef.current === id) closeThread()
   }
   const [starting, setStarting] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
