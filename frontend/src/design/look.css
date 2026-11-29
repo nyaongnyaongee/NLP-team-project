@@ -47,6 +47,13 @@
   font-size: var(--fs-badge);
   font-weight: 600;
 }
+.live-badge {
+  min-height: 0;
+  cursor: pointer;
+}
+.live-badge.offline {
+  opacity: 0.7;
+}
 .live-badge.off {
   background: var(--fill);
   color: var(--text-2);
