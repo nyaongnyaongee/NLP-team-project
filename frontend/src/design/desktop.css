@@ -9,6 +9,11 @@
 }
 
 @media screen and (min-width: 1024px) and (min-height: 500px) {
+  /* PC CSS 가 실제로 적용됐다는 표시. components/useIsDesktop.ts 가 읽는다. 지우면 PC 에서도 휴대폰 구성이 된다 */
+  :root {
+    --ieum-layout: desktop;
+  }
+
   /* ── 전체 폭: 좁은 폭 제한과 「둥근 폰 카드」를 푼다 */
   html {
     background: var(--background);

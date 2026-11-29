@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { markRead } from '../../api/conversations'
 import type { Message } from '../../api/types'
-import { DESKTOP_QUERY } from '../../components/useIsDesktop'
+import { isDesktopNow } from '../../components/useIsDesktop'
 import { useRealtimeHub } from '../../realtime/RealtimeContext'
 
 // 대화방을 보고 있는 동안 새 메시지가 보이면 읽음으로 알린다 (목록의 빨간 숫자가 0 이 된다).
@@ -16,7 +16,7 @@ export function useMarkRead(conversationId: number, messages: Message[]) {
       if (document.hidden) return
       void markRead(conversationId)
         .then(() => {
-          if (window.matchMedia(DESKTOP_QUERY).matches) hub.emitLocal({ type: 'changed', conversationId })
+          if (isDesktopNow()) hub.emitLocal({ type: 'changed', conversationId })
         })
         .catch(() => {})
     }
