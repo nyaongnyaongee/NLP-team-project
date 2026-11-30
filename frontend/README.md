@@ -118,15 +118,15 @@ frontend/
 | --- | --- | --- |
 | `node_modules/` | 용량이 크고 설치로 다시 만들어짐 | `npm install` |
 | `dist/` | 빌드 결과물 | `npm run build` (실행에는 필요 없음, 배포·빌드 확인용) |
-| **백엔드 전체**(`../backend`, FastAPI) | 같은 저장소의 별도 폴더(담당자가 다름) | 루트 `README.md`의 「실행」 절 |
-| **PostgreSQL 16, Python 3.12** | 프로그램 설치 | 루트 `README.md` 1~2번 |
+| **백엔드 전체**(`../backend`, FastAPI) | 같은 저장소의 별도 폴더(담당자가 다름) | 루트 `SETUP.md` |
+| **PostgreSQL 16, Python 3.12** | 프로그램 설치 | 루트 `SETUP.md` 1~2번 |
 | **`backend/.env`**(`DATABASE_URL`, `JWT_SECRET`, 선택 `ANTHROPIC_API_KEY`) | **비밀 값**이라 올리지 않음 | `backend/.env.example`을 복사해 값 채우기 |
-| `backend/.venv/` | 각자 컴퓨터에서 만드는 가상환경 | 루트 `README.md` 3번 |
+| `backend/.venv/` | 각자 컴퓨터에서 만드는 가상환경 | 루트 `SETUP.md` 3번 |
 | **Claude API 키** | 비밀 값, 호출마다 비용 발생 | AI 기능(정제·초안·후보 추출)을 켜 볼 때만 필요 |
 | 폰트 파일 2개(`PretendardVariable.woff2`, `NanumSquareRoundB.woff`) | 원본과 라이선스를 아직 확인하지 못함 | 없어도 시스템 폰트로 정상 동작. 넣는 방법은 `src/design/fonts/README.md` |
 | 기획서 `ieum-plan.md`, 구현 명세 `ieum-frontend-spec.md`, 단계별 프롬프트, 데모 HTML | 팀 내부 문서·외부에서 저장한 파일이라 이 폴더에 넣지 않음(올릴 거라면 별도 `docs/` 권장) | 팀 공유 문서를 참고 |
 | `src/design/teacher-profile.png` | 화면에서 쓰지 않는 2MB 파일이라 `.gitignore`로 제외 | 쓰게 되면 용량을 줄여 올림 |
-| `.claude/` 등 개인 도구 설정, 임시 파일 | 내 컴퓨터 설정 | 필요 없음 |
+| 에디터 등 개인 도구 설정, 임시 파일 | 내 컴퓨터 설정 | 필요 없음 |
 
 > 이 폴더만 받아서는 **화면이 열려도 로그인할 수 없습니다.** 백엔드(8000번)와 DB가 켜져 있어야 로그인·메시지·공지가 동작합니다.
 
@@ -135,7 +135,7 @@ frontend/
 ### 1. 준비
 
 - **Node.js 20.19 이상**(또는 22 이상) 설치 — https://nodejs.org (Vite 8 요구 버전)
-- **백엔드 실행 환경**: PostgreSQL, Python, `.env` 설정은 저장소 루트 `README.md`의 「실행」 절을 따릅니다.
+- **백엔드 실행 환경**: PostgreSQL, Python, `.env` 설정은 저장소 루트 `SETUP.md`를 따릅니다.
 
 ### 2. 켜기 (한 줄)
 
