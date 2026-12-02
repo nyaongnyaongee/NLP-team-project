@@ -558,14 +558,18 @@
   background: #e0702f;
   color: #fff;
 }
-.scenario-mini.fresh .scenario-mini-act.two {
-  animation: act2-ping 1.2s ease-in-out 3;
+.scenario-mini.waiting {
+  border-color: #e0702f;
+  box-shadow: 0 0 0 3px rgba(224, 112, 47, 0.18);
+}
+.scenario-mini.waiting .scenario-mini-act.two {
+  animation: act2-ping 1.2s ease-in-out infinite;
 }
 @keyframes act2-ping {
   50% { transform: scale(1.12); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scenario-mini.fresh .scenario-mini-act.two { animation: none; }
+  .scenario-mini.waiting .scenario-mini-act.two { animation: none; }
 }
 .scenario-missions-head {
   font-size: 12.5px;

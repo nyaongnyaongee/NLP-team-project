@@ -15,13 +15,15 @@ export default function ScenarioMini({ convId, replied }: { convId: number; repl
   const total = scenario?.act2.messages.length ?? 0
   const [shown, setShown] = useState(seenBefore ? total : 0)
 
-  // 선생님 답이 처음 도착한 순간 2막 시작 (렌더 중 상태 맞추기)
+  // 선생님 답이 처음 도착하면 2막 「도착」만 알린다 (렌더 중 상태 맞추기).
+  // 저절로 펼치지 않는다 — 학부모가 선생님 답을 먼저 읽고, 카드를 눌러 열면 그때 메시지가 하나씩 온다
   if (scenario && replied && !act2) {
     setAct2(true)
-    setOpen(true)
+    setOpen(false) // 1막 카드를 펼쳐 둔 채였어도 접어서 선생님 답이 보이게
     setShown(0)
   }
-  const playing = act2 && shown < total
+  const playing = act2 && open && shown < total
+  const waiting = act2 && !open && shown < total // 도착했지만 아직 안 열어 봄
 
   useEffect(() => {
     if (!playing) return
@@ -30,19 +32,20 @@ export default function ScenarioMini({ convId, replied }: { convId: number; repl
   }, [playing, shown])
 
   useEffect(() => {
-    if (scenario && act2) markAct2Seen(convId)
-  }, [scenario, act2, convId])
+    if (scenario && act2 && shown >= total) markAct2Seen(convId) // 끝까지 본 뒤에만 (안 열어 봤으면 다음에도 연출)
+  }, [scenario, act2, shown, total, convId])
 
   if (!scenario) return null
   const missions = act2 ? scenario.act2.missions : scenario.missions
-  const fresh = act2 && !seenBefore
 
   return (
-    <div className={`scenario-mini${open ? ' open' : ''}${fresh ? ' fresh' : ''}`}>
+    <div className={`scenario-mini${open ? ' open' : ''}${waiting ? ' waiting' : ''}`}>
       <button type="button" className="scenario-mini-bar" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span aria-hidden="true">{scenario.emoji}</span>
         <b>{scenario.title}</b>
-        <span className={`scenario-mini-act${act2 ? ' two' : ''}`}>{act2 ? '2막 🔔' : '1막'}</span>
+        <span className={`scenario-mini-act${act2 ? ' two' : ''}`}>
+          {waiting ? '2막 도착 🔔 눌러서 보기' : act2 ? '2막' : '1막'}
+        </span>
         <i aria-hidden="true">{open ? '▴' : '▾'}</i>
       </button>
       {open && (
@@ -57,12 +60,12 @@ export default function ScenarioMini({ convId, replied }: { convId: number; repl
                 </div>
                 <SceneThread messages={scenario.act2.messages} shown={shown} typing={playing} />
               </div>
-              {!playing && <p className="scene-thought">💭 {scenario.act2.thought}</p>}
+              {shown >= total && <p className="scene-thought">💭 {scenario.act2.thought}</p>}
             </>
           ) : (
             <p className="scene-thought">💭 {scenario.scene.thought}</p>
           )}
-          {!playing && (
+          {(!act2 || shown >= total) && (
             <ul className="scenario-missions">
               <li className="scenario-missions-head">💬 {act2 ? '이번엔 이렇게 따져 보세요' : '이렇게 따져 보세요'}</li>
               {missions.map((m) => (
