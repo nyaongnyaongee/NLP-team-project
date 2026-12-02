@@ -67,9 +67,8 @@ export default function ScenarioMini({ convId, replies }: { convId: number; repl
       <button type="button" className="scenario-mini-bar" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span aria-hidden="true">{scenario.emoji}</span>
         <b>{open || waiting ? scenario.title : `👉 ${missions.join(' · ')}`}</b>
-        <span className={`scenario-mini-act${act2 ? ' two' : ''}`}>
-          {waiting ? '2막 도착 🔔 눌러서 보기' : act2 ? '2막' : '1막'}
-        </span>
+        {/* 2막이 있다는 건 미리 알리지 않는다 — 도착했을 때만 배지 */}
+        {waiting && <span className="scenario-mini-act two">2막 도착 🔔 눌러서 보기</span>}
         <i aria-hidden="true">{open ? '▴' : '▾'}</i>
       </button>
       {open && (

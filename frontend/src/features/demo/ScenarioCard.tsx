@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { getDemoSettings } from '../../api/demo'
 import { heatLabel, type Scenario } from './scenarios'
 import SceneThread from './SceneThread'
 
@@ -26,18 +25,6 @@ export default function ScenarioCard({ scenario, compact = false, onClose, close
   const total = scene.messages.length
   const [shown, setShown] = useState(() => (compact || prefersReducedMotion() ? total : 0))
   const finished = shown >= total
-  const [act2On, setAct2On] = useState(true) // 교사가 2막을 꺼 두었으면 「답이 오면 2막」 안내를 뺀다
-
-  useEffect(() => {
-    if (compact) return
-    let alive = true
-    getDemoSettings()
-      .then((s) => alive && setAct2On(s.act2))
-      .catch(() => undefined)
-    return () => {
-      alive = false
-    }
-  }, [compact])
 
   useEffect(() => {
     if (finished) return
@@ -92,7 +79,6 @@ export default function ScenarioCard({ scenario, compact = false, onClose, close
               {scenario.note && <p className="scenario-note">{scenario.note}</p>}
               <p className="scenario-rule">
                 <b>욕설 · 반말 대환영</b>
-                {act2On && ' · 답이 오면 2막 🔔'}
                 <button type="button" className="link-button scene-replay" onClick={() => setShown(0)}>
                   ↺ 다시 보기
                 </button>
