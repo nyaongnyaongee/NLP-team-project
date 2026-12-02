@@ -69,7 +69,6 @@ export default function ScenarioCard({ scenario, compact = false, onClose, close
           {finished && (
             <div className="scene-after">
               <p className="scene-thought">💭 {scene.thought}</p>
-              <p className="scene-now">지금, 담임 선생님께 메시지를 보낸다.</p>
               <ul className="scenario-missions">
                 <li className="scenario-missions-head">💬 이렇게 따져 보세요</li>
                 {scenario.missions.map((m) => (
@@ -77,13 +76,12 @@ export default function ScenarioCard({ scenario, compact = false, onClose, close
                 ))}
               </ul>
               {scenario.note && <p className="scenario-note">{scenario.note}</p>}
-              <p className="scenario-note">선생님 답이 오면 2막이 이어져요 🔔</p>
               <p className="scenario-rule">
-                참지 말고 보내세요. <b>욕설 · 반말 대환영.</b> 선생님 화면에 어떻게 도착하는지는… 보내 보면 압니다 🔓
+                <b>욕설 · 반말 대환영</b> · 답이 오면 2막 🔔
+                <button type="button" className="link-button scene-replay" onClick={() => setShown(0)}>
+                  ↺ 다시 보기
+                </button>
               </p>
-              <button type="button" className="link-button scene-replay" onClick={() => setShown(0)}>
-                ↺ 장면 다시 보기
-              </button>
             </div>
           )}
         </>

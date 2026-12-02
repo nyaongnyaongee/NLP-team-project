@@ -481,8 +481,16 @@
   color: #2b3440;
 }
 .scene-replay {
-  margin-top: 6px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  min-height: 0;
   font-size: 12.5px;
+}
+.scene-after .scenario-rule {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
 }
 @keyframes scene-in {
   from {
