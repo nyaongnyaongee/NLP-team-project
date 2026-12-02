@@ -49,7 +49,7 @@ NNP_STOP = {
     "체험학습", "모닝콜", "태블릿", "국민신문고", "코로나", "출결", "빼빼로", "개인정보", "인스타", "보건실", "베트남",
     "단톡", "레고", "고글", "샤프", "수두", "카톡", "카카오", "카카오톡", "유튜브", "네이버", "구글", "줌", "하이클래스",
     "클래스팅", "알리미", "중국", "일본", "미국", "한국", "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "제주",
-    "우리", "다른", "친구", "동네", "쌍둥", "일일", "한둘", "고양", "만원", "개같", "난간", "같은", "자기", "남의", "애들", "아이", "그집", "그쪽", "반", "하나", "문제",
+    "우리", "다른", "친구", "동네", "쌍둥", "일일", "한둘", "고양", "만원", "개같", "초딩", "중딩", "고딩", "유딩", "난간", "같은", "자기", "남의", "애들", "아이", "그집", "그쪽", "반", "하나", "문제",
 }
 
 # 이름 바로 뒤에 올 수 있는 것 (2단계 훑기에서 이름 끝 경계로 씀).
@@ -347,6 +347,31 @@ class PiiMasker:
             return True
         return pv is not None and pv.form in REL
 
+    def _common_noun(self, text: str, given: str, pos: int) -> bool:
+        """오타 섞인 긴 글에서 Kiwi 가 일반 명사를 이름으로 잘못 읽은 것이면 참.
+
+        「왜안받아 ㄴ 인성이 그러고도」: 글 전체로는 인성/NNP + 이/XSN 로 읽혀 이름처럼 보인다.
+        그 어절만 떼어 다시 읽어 일반 명사로 나오고 고유명사가 없으면 이름이 아니다.
+        (낱말만 읽으면 서윤 · 나윤 같은 이름도 일반 명사로 나와서 어절 단위로 본다: 서윤이가 → NNP, 인성이 → NNG)
+        「지혜 · 보람」처럼 사전 낱말이기도 한 이름은 이 어절에 이름 단서가 없으면 놓칠 수 있다(명단으로 보완).
+        뒤에 호칭 · 가족 말 · 부르는 말이 붙으면(인성아 · 인성 엄마) 이름으로 둔다.
+        """
+        s = pos
+        while s > 0 and not text[s - 1].isspace():
+            s -= 1
+        e = pos
+        while e < len(text) and not text[e].isspace():
+            e += 1
+        word = self.kiwi.tokenize(text[s:e])
+        if any(t.tag == "NNP" or t.tag == "JKV" for t in word):
+            return False
+        rest = text[e:].lstrip()
+        if any(rest.startswith(k) for k in (*KIN, *TITLE)):
+            return False
+        # 사전에 있는 일반 명사일 때만 (하준 · 서윤처럼 Kiwi 가 모르는 말은 「모르는 낱말」 번호로 나와 이름으로 둔다)
+        oov = self.kiwi.tokenize("뷁쉛")[0].id
+        return any(t.form == given and t.tag == "NNG" and t.id != oov for t in word)
+
     def _candidates(self, text: str) -> dict[str, str]:
         """이 글에 나온 이름 후보 {이름: 출처}."""
         found: dict[str, str] = {}
@@ -374,7 +399,7 @@ class PiiMasker:
             # 낱말 중간 조각(인권위 → 권위, 방충망 → 충망)은 버림
             if s > 0 and is_hangul(text[s - 1]) and not (text[s - 1] in SURNAMES and len(form) == 2):
                 continue
-            if self._name_context_ok(toks, i):
+            if self._name_context_ok(toks, i) and not self._common_noun(text, given, s):
                 found.setdefault(given, "kiwi")
 
         # Kiwi 가 이름을 낱말로 잘못 읽거나 쪼개도(서진 → NNG, 은찬 → 은 + 찬) 뒤의 사람 접미사 「이」(XSN)는
@@ -389,6 +414,8 @@ class PiiMasker:
             if len(stem) == 3 and stem[0] in SURNAMES:
                 stem = stem[1:]
             if len(stem) == 2 and batchim_class(stem) != 0 and stem not in NNP_STOP:
+                if stem not in self.roster and self._common_noun(text, stem, ws):
+                    continue
                 found.setdefault(stem, "roster" if stem in self.roster else "kiwi")
 
         kin, rel = "|".join(KIN), "|".join(REL)

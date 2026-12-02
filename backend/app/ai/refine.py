@@ -75,12 +75,44 @@ def _failed(error: str) -> dict:
     return {"status": "failed", "refined_text": None, "analysis": None, "error": error}
 
 
+_BRACES = "{}"
+
+
+def _strip_json_residue(parsed: dict, masked: str) -> None:
+    """정제문 끝에 붙은 JSON 찌꺼기(「…속상해요.}」)를 걷는다. 모델이 refined 문자열 안에 「}」 를 써 넣은 적 있음 (11-25).
+    원문에 중괄호가 없을 때만. 끝이 아닌 곳에 남은 중괄호는 _validate 가 실패로 돌린다."""
+    refined = parsed.get("refined")
+    if not isinstance(refined, str) or any(b in masked for b in _BRACES):
+        return
+    parsed["refined"] = refined.rstrip().rstrip(_BRACES + '"').rstrip()
+
+
+def _is_blocked(parsed: dict) -> bool:
+    """욕설만 있는 글(「씨발」 「ㅅㅂ」)은 Claude 가 정제문을 비워 돌려준다 → 실패가 아니라 차단.
+    프롬프트가 비우라고 해도 가끔 「(구체적인 내용 없이 욕설만 적힌 메시지예요.)」처럼 괄호 친 설명을 쓴다 → 그것도 차단.
+    거친 글(abusive=true)일 때만 차단으로 본다. 아니면 그냥 빈 응답이라 실패."""
+    if parsed.get("abusive") is not True:
+        return False
+    refined = parsed.get("refined")
+    if refined is None:
+        return True
+    if not isinstance(refined, str):
+        return False
+    r = refined.strip()
+    return not r or (r[0] in "(（[" and r[-1] in ")）]")
+
+
 def _validate(parsed: dict, masked: str, masker: PiiMasker, mp: Mapping) -> list[str]:
     """복원하기 전 점검. 문제 목록을 돌려준다 (비어 있으면 통과)."""
     problems: list[str] = []
     refined = parsed.get("refined")
     if not isinstance(refined, str) or not refined.strip():
-        return ["refined 가 비어 있음"]
+        if not _is_blocked(parsed):
+            return ["refined 가 비어 있음"]
+        refined = ""  # 차단: 정제문은 없고 나머지 분석만 점검
+
+    if any(b in refined and b not in masked for b in _BRACES):
+        problems.append("정제문에 원문에 없는 중괄호가 있음")
 
     quotes = parsed.get("quotes") or []
     for q in quotes:
@@ -138,11 +170,16 @@ def refine_message(
         return _failed(error)
 
     # 5. 검증 (복원 전, 가린 상태에서)
+    _strip_json_residue(parsed, masked)
     with _mask_lock:
         problems = _validate(parsed, masked, masker, mp)
     if problems:
         return _failed("검증 실패: " + " / ".join(problems))
 
     # 6. 복원
+    if _is_blocked(parsed):  # 차단: 교사에게는 「차단된 메시지입니다」만 (원문 · 정제문 없음)
+        parsed["refined"] = ""
+        _, analysis = _unmask_analysis(parsed, mp)
+        return {"status": "done", "refined_text": None, "analysis": {**analysis, "blocked": True}, "error": None}
     refined, analysis = _unmask_analysis(parsed, mp)
     return {"status": "done", "refined_text": refined, "analysis": analysis, "error": None}

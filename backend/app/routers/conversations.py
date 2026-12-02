@@ -8,6 +8,7 @@ from datetime import datetime
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app import demo_chat
 from app.ai.extract import KST, extract_tasks
 from app.ai.roster import class_roster
 from app.core.auth import current_user
@@ -40,6 +41,7 @@ def _conv_view(conv, user, db: Session) -> dict:
         d.pop("reported_at", None)
     else:
         d["report"] = reports_router.teacher_view(d.get("report"))  # 원문 인용은 뺀다
+    d["demo"] = demo_chat.is_demo(db, conv)  # 시연용 예시 방: 목록 맨 위 고정 · 지우기 없음
     return d
 
 
@@ -90,6 +92,8 @@ def _preview(conv, msgs, user) -> dict:
     if msgs:
         m = messages_router._view(msgs[-1], user)
         body = m["raw_text"] if m["raw_text"] is not None else m["refined_text"]
+        if body is None and m.get("blocked"):
+            body = "차단된 메시지입니다"
         if body is not None:
             body = " ".join(body.split())
             body = body if len(body) <= PREVIEW_CHARS else body[:PREVIEW_CHARS].rstrip() + "…"
@@ -115,6 +119,7 @@ def _preview(conv, msgs, user) -> dict:
 def my_conversations(deleted: bool = False, db: Session = Depends(get_db), user=Depends(current_user)):
     """내 대화 목록. ?deleted=true 면 내 목록에서 지운 대화 (다시 열어 볼 수 있다 — 지우기는 목록에서만 빼는 것)."""
     convs = crud.list_conversations(db, user["id"], deleted)
+    convs = sorted(convs, key=lambda c: not demo_chat.is_demo(db, c))  # 예시 방을 맨 위로 (나머지 순서는 그대로)
     return [{**_conv_view(c, user, db), "preview": _preview(c, crud.list_messages(db, c["id"]), user)} for c in convs]
 
 
@@ -142,7 +147,11 @@ def start_conversation(body: ConversationStartIn, db: Session = Depends(get_db),
 
 @router.get("/conversations/{conv_id}")
 def one_conversation(conv_id: int, db: Session = Depends(get_db), user=Depends(current_user)):
-    return _conv_view(messages_router._my_conversation(db, conv_id, user), user, db)
+    conv = messages_router._my_conversation(db, conv_id, user)
+    if demo_chat.is_demo(db, conv) and demo_chat.reset_if_stale(db, conv):  # 예시 방: 다음 사람은 처음부터
+        conv = crud.get_conversation(db, conv_id)
+        hub.notify_conversation(conv_id)
+    return _conv_view(conv, user, db)
 
 
 @router.post("/conversations", status_code=201)
@@ -174,6 +183,8 @@ def close_conversation(conv_id: int, background: BackgroundTasks, body: Conversa
     extract = (body.extract if body else True) and user["id"] == conv["teacher_id"]
     if conv["status"] == "closed":
         return _conv_view(conv, user, db)
+    if extract and demo_chat.is_demo(db, conv):
+        demo_chat.clear_tasks(db, conv)  # 예시 방: 할 일 · 일정은 늘 한 벌만
     conv = crud.set_conversation_status(db, conv_id, "closed", extract)
     hub.notify_conversation(conv_id)
     if extract:
@@ -194,6 +205,8 @@ def delete_conversation(conv_id: int, db: Session = Depends(get_db), user=Depend
     conv = messages_router._my_conversation(db, conv_id, user)
     if conv["status"] != "closed":
         raise HTTPException(409, "종료된 대화만 지울 수 있습니다")
+    if demo_chat.is_demo(db, conv):
+        raise HTTPException(409, "시연용 예시 대화는 지울 수 없습니다")
     crud.hide_conversation(db, conv_id, "teacher" if user["id"] == conv["teacher_id"] else "parent")
     hub.notify_conversation(conv_id)
 
@@ -208,7 +221,23 @@ def extract_again(conv_id: int, background: BackgroundTasks, db: Session = Depen
         raise HTTPException(409, "닫힌 대화에서만 뽑을 수 있습니다")
     if (conv["extract"] or {}).get("status") == "pending":
         return _conv_view(conv, user, db)  # 이미 뽑는 중
+    if demo_chat.is_demo(db, conv):
+        demo_chat.clear_tasks(db, conv)  # 예시 방: 할 일 · 일정은 늘 한 벌만
     conv = crud.set_conversation_status(db, conv_id, "closed")  # extract 를 pending 으로
     hub.notify_conversation(conv_id)
     background.add_task(_extract_in_background, conv_id)
     return _conv_view(conv, user, db)
+
+
+@router.post("/conversations/{conv_id}/demo-reset")
+def demo_reset(conv_id: int, db: Session = Depends(get_db), user=Depends(current_user)):
+    """시연용 예시 방 「처음으로」: 열린 대화 + 대본 메시지만 남기고, 이 방에서 나온 할 일 · 일정도 모두 지운다."""
+    conv = messages_router._my_conversation(db, conv_id, user)
+    _need_owner_teacher(conv, user)
+    if not demo_chat.is_demo(db, conv):
+        raise HTTPException(404, "시연용 예시 대화가 아닙니다")
+    if (conv["extract"] or {}).get("status") == "pending":
+        raise HTTPException(409, "할 일 · 일정을 뽑는 중입니다. 끝난 뒤 다시 눌러 주세요")
+    demo_chat.reset(db, conv)
+    hub.notify_conversation(conv_id)
+    return _conv_view(crud.get_conversation(db, conv_id), user, db)

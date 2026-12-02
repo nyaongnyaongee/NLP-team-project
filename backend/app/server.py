@@ -6,6 +6,7 @@
 app.main.app 의 경로 구조는 바꾸지 않는다 (테스트 · dev.py · Vite 개발 흐름 그대로). 여기서는 /api 에 마운트만 한다.
 """
 import logging
+from contextlib import asynccontextmanager
 import re
 from pathlib import Path
 
@@ -81,15 +82,33 @@ class GuardAndHeaders:
         return wrapped
 
 
-def create_server(dist_dir: Path | None) -> GuardAndHeaders:
+@asynccontextmanager
+async def _ensure_demo_chat(_app):
+    """시연용 예시 대화방 (할 일 · 일정 추출) · 예시 민원 (이미 신청된 이관)이 없으면 만든다. 실패해도 서버는 뜬다."""
+    from app import demo_chat as demo
+    from app import demo_complaint
+    from app.db.database import SessionLocal
+    try:
+        with SessionLocal() as db:
+            log.info("예시 대화방: #%s", demo.ensure(db))
+            log.info("예시 민원: #%s", demo_complaint.ensure(db))
+            log.info("이관 신청 예시 대화: #%s", demo_complaint.ensure_candidate(db))
+    except Exception:
+        log.exception("예시 대화방을 만들지 못했습니다")
+    yield
+
+
+def create_server(dist_dir: Path | None, demo_chat: bool = False) -> GuardAndHeaders:
     root = Path(dist_dir).resolve() if dist_dir else None
     index = root / "index.html" if root else None
     has_dist = bool(index and index.is_file())
     if not has_dist:
         log.warning("정적 파일 폴더가 없습니다 (%s). /api 만 동작합니다. npm run build 를 하세요.", dist_dir)
 
-    server = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    server = FastAPI(docs_url=None, redoc_url=None, openapi_url=None,
+                     lifespan=_ensure_demo_chat if demo_chat else None)
     server.mount("/api", api_app)  # HTTP 와 WebSocket(/api/ws) 모두 지나간다
+
 
     def index_response() -> Response:
         return FileResponse(index, media_type=MEDIA_TYPES[".html"], headers={"Cache-Control": NO_CACHE})
@@ -122,4 +141,4 @@ def create_server(dist_dir: Path | None) -> GuardAndHeaders:
     return GuardAndHeaders(server)
 
 
-app = create_server(DEFAULT_DIST)
+app = create_server(DEFAULT_DIST, demo_chat=True)

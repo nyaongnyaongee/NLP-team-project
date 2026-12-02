@@ -48,5 +48,6 @@ export function sortConversations(
   desc: boolean = defaultSortDesc(key),
 ): Conversation[] {
   const sign = desc ? -1 : 1
-  return [...list].sort((a, b) => sign * (COMPARE[key](a, b) || a.id - b.id))
+  // 시연용 예시 방은 정렬과 상관없이 늘 맨 위
+  return [...list].sort((a, b) => Number(!!b.demo) - Number(!!a.demo) || sign * (COMPARE[key](a, b) || a.id - b.id))
 }

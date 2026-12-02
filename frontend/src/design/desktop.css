@@ -513,7 +513,7 @@
   }
 
   /* ── 교사 민원 이관: 화면 높이에 맞춘 세 칸, 화면 자체는 스크롤하지 않는다 (넘치면 그 칸 안에서만)
-     [담당자 채팅 · 안내 | 새 신청서(대화 고르기 칸이 남는 높이를 채움) | 내 이관 신청] */
+     [새 신청서(대화 고르기 칸이 남는 높이를 채움) | 담당자 채팅 · 안내 | 내 이관 신청] */
   .phone > .content:has(> .teacher-complaints) {
     display: flex;
     flex-direction: column;
@@ -524,7 +524,7 @@
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(250px, 0.9fr) minmax(0, 1.25fr) minmax(260px, 1fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(250px, 0.9fr) minmax(260px, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
     column-gap: var(--sp-5);
     padding-bottom: 0;
@@ -545,16 +545,16 @@
     gap: var(--sp-3);
   }
   .teacher-complaints > .tc-side {
-    grid-column: 1;
+    grid-column: 2;
     overflow-y: auto;
   }
   .teacher-complaints > .tc-side > * {
     margin: 0;
     flex: none;
   }
-  /* 가운데: 신청서 카드가 칸 높이 전체, 그 안의 대화 고르기 목록이 남는 높이를 채우고 스크롤 */
+  /* 왼쪽: 신청서 카드가 칸 높이 전체, 그 안의 대화 고르기 목록이 남는 높이를 채우고 스크롤 */
   .teacher-complaints > .complaint-form {
-    grid-column: 2;
+    grid-column: 1;
     margin: 0;
     overflow: hidden;
   }
@@ -1143,13 +1143,9 @@
     border-color: #c4c9d3;
   }
   .nr-btn.danger,
-  .head-action:not(.faq-toggle) {
+  .head-action {
     color: var(--danger);
   }
-  .head-action.faq-toggle {
-    color: var(--primary-strong);
-  }
-  .head-action.faq-toggle.on,
   .memo-toggle.on {
     background: var(--tint);
     border-color: var(--tint-border);

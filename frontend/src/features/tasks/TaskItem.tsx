@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/client'
 import { deleteTask, updateTask, type TaskPatch } from '../../api/tasks'
 import type { Task } from '../../api/types'
-import { formatDate, formatTimeOfDay, fromDateInput, NO_DUE, toDateInput, toTimeInput } from './formatDate'
+import { formatDate, formatTimeOfDay, fromDateInput, kstDateKey, NO_DUE, toDateInput, toTimeInput } from './formatDate'
 
 // candidate: 종료된 대화의 후보, todo: 할 일 탭, event: 캘린더 탭 (데모의 .candidate, .todo, .agenda 모양)
 export type TaskVariant = 'candidate' | 'todo' | 'event'
@@ -28,6 +28,7 @@ export default function TaskItem({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const busyRef = useRef(false) // 연타로 같은 요청이 두 번 나가는 것을 막는다
+  const [todayKey] = useState(() => kstDateKey(new Date())) // 지난 날짜 · 오늘 표시용 (화면을 연 날 기준)
 
   async function run(action: () => Promise<void>) {
     if (busyRef.current) return
@@ -152,8 +153,13 @@ export default function TaskItem({
   const errorLine = error && <p className="alert" role="alert">{error}</p>
 
   if (variant === 'todo') {
+    // 한 줄: 체크 · 제목 · (학생 · 날짜) ··· 수정 · 삭제. 날짜는 지났으면 빨강, 오늘이면 파랑 (완료한 것은 표시 안 함)
+    const dueKey = kstDateKey(task.due_at)
+    const dueTone = task.status === 'done' || !dueKey || !todayKey ? '' : dueKey < todayKey ? ' over' : dueKey === todayKey ? ' today' : ''
+    const tomorrow = !dueTone && task.status !== 'done' && dueKey !== null && todayKey !== null &&
+      Date.parse(dueKey) - Date.parse(todayKey) === 86_400_000
     return (
-      <li className={`todo ${task.status === 'done' ? 'done' : ''}`}>
+      <li className={`todo todo-row ${task.status === 'done' ? 'done' : ''}`}>
         <label className="todo-check">
           <input
             type="checkbox"
@@ -164,18 +170,24 @@ export default function TaskItem({
           />
           <span className="todo-body">
             <b>{task.title}</b>
-            <small>
-              {task.student_name ?? '반 전체'} · {task.status === 'done' ? '완료' : '미완료'}
-            </small>
-            <span className="due">
-              {formatDate(task.due_at)}
-              {task.due_text && ` (${task.due_text})`}
+            <span className="todo-meta">
+              {task.student_name && <span className="todo-who">{task.student_name}</span>}
+              {hasDue && (
+                <span className={`todo-due${dueTone}`} title={task.due_text ?? undefined}>
+                  {dueTone === ' over' ? '지남 · ' : dueTone === ' today' ? '오늘 · ' : tomorrow ? '내일 · ' : ''}
+                  {formatDate(task.due_at)}
+                </span>
+              )}
             </span>
           </span>
         </label>
-        <span className="task-actions">
-          {edit}
-          {del}
+        <span className="todo-actions">
+          <button type="button" className="todo-act" onClick={startEdit} disabled={busy} aria-label={`${task.title} 수정`}>
+            수정
+          </button>
+          <button type="button" className="todo-act danger" onClick={onDelete} disabled={busy} aria-label={`${task.title} 삭제`}>
+            삭제
+          </button>
         </span>
         {errorLine}
       </li>

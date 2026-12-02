@@ -136,6 +136,11 @@ export default function ParentChat({
                 {mine ? '나' : '선생님'} <span>{formatTime(m.created_at)}</span>
               </div>
               <div className="chat-bubble">{view.text}</div>
+              {view.blocked && (
+                <div className="blocked-note" title="욕설만 있는 메시지라 선생님께 내용이 전달되지 않았어요">
+                  차단됨
+                </div>
+              )}
               {view.refined && (
                 <button
                   type="button"

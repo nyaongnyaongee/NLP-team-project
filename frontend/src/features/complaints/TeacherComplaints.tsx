@@ -7,6 +7,7 @@ import { parentTitle } from '../chat/chatTitle'
 import { useConversations } from '../chat/useConversations'
 import { useResource } from '../chat/useResource'
 import ComplaintChatThread from './ComplaintChatThread'
+import TeacherComplaintDetail from './TeacherComplaintDetail'
 import { STATUS_TONE } from './statusTone'
 import EmptyState from '../../components/EmptyState'
 import { HeadsetIcon, InboxIcon } from '../../components/icons'
@@ -35,9 +36,11 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
   const [successId, setSuccessId] = useState<number | null>(null)
   const [filter, setFilter] = useState<ComplaintStatus>('received')
   const [chatCase, setChatCase] = useState<{ id: number; status: Exclude<ComplaintStatus, 'received'> } | null>(null)
+  const [openId, setOpenId] = useState<number | null>(null) // 「내 이관 신청」에서 펼친 신청서 (카드 안에서 펼침)
 
   const selectedParent = conversations.find((conversation) => selectedIds.includes(conversation.id))?.parent_id
-  const choices = conversations.filter((conversation) => conversation.last_message_at)
+  // 시연용 예시 방(할 일 · 일정)은 뺀다: 「처음으로」 때 메시지를 다시 써서 민원 근거가 깨진다
+  const choices = conversations.filter((conversation) => conversation.last_message_at && !conversation.demo)
   const filteredCases = cases.filter((complaint) => complaint.status === filter)
   const unreadChats = chats.reduce((count, chat) => count + (chat.unread_count ?? 0), 0)
   const sortedChats = [...chats].sort((a, b) => {
@@ -97,36 +100,6 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
       <div className="eyebrow">COMPLAINT HANDOFF</div>
       <h2>민원 이관</h2>
       <p className="sub">말투 정제를 넘어 부당한 요구로 느껴진 대화를 민원담당자에게 전달할 수 있습니다.</p>
-      {/* PC 세 칸 묶음 (담당자 채팅 · 안내 | 새 신청서 | 내 이관 신청). 휴대폰에선 display: contents 라 상자가 없다 (design/desktop.css) */}
-      <div className="tc-col tc-side">
-      <div className="teacher-support-entry">
-        <div className="teacher-support-heading">
-          <h3>담당자와의 채팅</h3>
-          {unreadChats > 0 && <span className="badge complaint-unread-badge" aria-label={`새 메시지 ${unreadChats}개`}>{unreadChats > 99 ? '99+' : unreadChats}</span>}
-        </div>
-        <p className="sub">민원담당자에게서 온 메시지를 확인하고 답장할 수 있습니다.</p>
-        {!chatsLoaded && !chatsError && <p className="loading">담당자 채팅 불러오는 중</p>}
-        {chatsError && <p className="alert" role="alert">{chatsError}</p>}
-        {chatsLoaded && !chatsError && sortedChats.length === 0 && <EmptyState size="inline" icon={<HeadsetIcon />} title="담당자 채팅이 아직 없어요">담당자가 신청서를 열면 이곳에서 채팅할 수 있어요.</EmptyState>}
-        <div className="teacher-support-list">
-          {sortedChats.map((chat) => (
-            <button key={chat.case_id} type="button" className="teacher-support-chat" onClick={() => setChatCase({ id: chat.case_id, status: chat.status })}>
-              <span className="teacher-support-chat-title">
-                <strong>민원 #{chat.case_id} · 담당자와 채팅</strong>
-                {chat.unread_count > 0 && <span className="badge complaint-unread-badge" aria-label={`새 메시지 ${chat.unread_count}개`}>{chat.unread_count > 99 ? '99+' : chat.unread_count}</span>}
-              </span>
-              <span className="teacher-support-preview">{chat.last_message_text || '담당자와 대화를 시작하세요.'}</span>
-              <small>{chat.status === 'completed' ? '처리 완료 · 이전 대화 보기' : '진행 중 · 대화 열기'}{chat.last_message_at ? ` · ${formatTime(chat.last_message_at)}` : ''}</small>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="report-policy">
-        <b>선택한 대화의 원문도 담당자에게 전달됩니다.</b>
-        <p>교사에게는 정제되어 보였던 학부모 메시지도 담당자는 원문과 함께 확인합니다. 신청 사유와 대화 내용을 토대로 AI가 근거 보고서를 작성합니다.</p>
-      </div>
-      </div>
-
       <form className="complaint-form" onSubmit={(event) => void onSubmit(event)}>
         <h3>새 이관 신청</h3>
         <p className="info">같은 학부모와의 대화를 여러 개 선택할 수 있습니다. 진행 중·종료된 대화 모두 포함됩니다.</p>
@@ -171,6 +144,37 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
         </button>
       </form>
 
+      {/* PC 세 칸 묶음 (새 신청서 | 담당자 채팅 · 안내 | 내 이관 신청). 휴대폰에선 display: contents 라 상자가 없다 (design/desktop.css) */}
+      <div className="tc-col tc-side">
+      <div className="teacher-support-entry">
+        <div className="teacher-support-heading">
+          <h3>담당자와의 채팅</h3>
+          {unreadChats > 0 && <span className="badge complaint-unread-badge" aria-label={`새 메시지 ${unreadChats}개`}>{unreadChats > 99 ? '99+' : unreadChats}</span>}
+        </div>
+        <p className="sub">민원담당자에게서 온 메시지를 확인하고 답장할 수 있습니다.</p>
+        {!chatsLoaded && !chatsError && <p className="loading">담당자 채팅 불러오는 중</p>}
+        {chatsError && <p className="alert" role="alert">{chatsError}</p>}
+        {chatsLoaded && !chatsError && sortedChats.length === 0 && <EmptyState size="inline" icon={<HeadsetIcon />} title="담당자 채팅이 아직 없어요">담당자가 신청서를 열면 이곳에서 채팅할 수 있어요.</EmptyState>}
+        <div className="teacher-support-list">
+          {sortedChats.map((chat) => (
+            <button key={chat.case_id} type="button" className="teacher-support-chat" onClick={() => setChatCase({ id: chat.case_id, status: chat.status })}>
+              <span className="teacher-support-chat-title">
+                <strong>민원 #{chat.case_id} · 담당자와 채팅</strong>
+                {chat.unread_count > 0 && <span className="badge complaint-unread-badge" aria-label={`새 메시지 ${chat.unread_count}개`}>{chat.unread_count > 99 ? '99+' : chat.unread_count}</span>}
+              </span>
+              <span className="teacher-support-preview">{chat.last_message_text || '담당자와 대화를 시작하세요.'}</span>
+              <small>{chat.status === 'completed' ? '처리 완료 · 이전 대화 보기' : '진행 중 · 대화 열기'}{chat.last_message_at ? ` · ${formatTime(chat.last_message_at)}` : ''}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="report-policy">
+        <b>선택한 대화의 원문도 담당자에게 전달됩니다.</b>
+        <p>교사에게는 정제되어 보였던 학부모 메시지도 담당자는 원문과 함께 확인합니다. 신청 사유와 대화 내용을 토대로 AI가 근거 보고서를 작성합니다.</p>
+      </div>
+      </div>
+
+
       <div className="tc-col tc-history">
       {successId !== null && <p className="report-receipt" role="status">민원 #{successId} 신청이 접수되었습니다. 담당자가 신청서를 열면 진행 중으로 바뀝니다.</p>}
       <div className="complaint-page-heading">
@@ -189,13 +193,17 @@ export default function TeacherComplaints({ chats, chatsLoaded, chatsError, refr
       <ul className="plain-list complaint-case-list">
         {filteredCases.map((complaint) => (
           <li key={complaint.id} className="report-card">
-            <div className="report-card-top">
-              <span className={`tag ${STATUS_TONE[complaint.status]}`}>{STATUS_LABEL[complaint.status]}</span>
-              <small>{formatTime(complaint.created_at)}</small>
-            </div>
-            <h3>민원 #{complaint.id} · {complaint.parent_name} 학부모</h3>
-            <p>{complaint.reason}</p>
-            <small>선택 대화 {complaint.conversation_ids.length}건</small>
+            <button type="button" className="complaint-case-open" onClick={() => setOpenId((id) => (id === complaint.id ? null : complaint.id))}
+              aria-expanded={openId === complaint.id} aria-label={`민원 #${complaint.id} 신청 내역 ${openId === complaint.id ? '접기' : '보기'}`}>
+              <span className="report-card-top">
+                <span className={`tag ${STATUS_TONE[complaint.status]}`}>{STATUS_LABEL[complaint.status]}</span>
+                <small>{formatTime(complaint.created_at)}</small>
+              </span>
+              <b className="complaint-case-title">민원 #{complaint.id} · {complaint.parent_name} 학부모</b>
+              {openId !== complaint.id && <span className="complaint-case-reason">{complaint.reason}</span>}
+              <small>선택 대화 {complaint.conversation_ids.length}건 · {openId === complaint.id ? '접기 ▴' : '내역 보기 ▾'}</small>
+            </button>
+            {openId === complaint.id && <TeacherComplaintDetail caseId={complaint.id} />}
             {complaint.status !== 'received' && (
               <button type="button" className="outline complaint-chat-open" onClick={() => setChatCase({ id: complaint.id, status: complaint.status === 'completed' ? 'completed' : 'in_progress' })}>
                 담당자와 채팅 ›

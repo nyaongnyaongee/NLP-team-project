@@ -1,0 +1,303 @@
+/* 투두리스트 (TodosTab): 할 일 앱 모양 — 머리(날짜 · 진행 막대) · 빠른 추가 · 기한별 묶음 카드.
+   화면 끝까지 차는 흰 판은 쓰지 않는다. desktop.css 뒤에 읽는다. */
+.todo-app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding-bottom: var(--sp-6);
+}
+.todo-app-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+.todo-app-head h2 {
+  margin: 0;
+}
+.todo-app-date {
+  margin: 2px 0 0;
+  font-size: var(--fs-label);
+  color: var(--text-3);
+}
+.todo-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 160px;
+}
+.todo-progress-text {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.todo-progress-text b {
+  font-size: var(--fs-title-3, 18px);
+  color: var(--primary-strong);
+  margin-right: 1px;
+}
+.todo-progress-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(118, 118, 128, 0.18);
+  overflow: hidden;
+}
+.todo-progress-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary-strong);
+  transition: width 0.3s ease;
+}
+
+/* 빠른 추가 */
+.todo-quick-add {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: 6px 6px 6px var(--sp-4);
+  margin-bottom: var(--sp-5);
+  border-radius: var(--r-l);
+  background: var(--white);
+  box-shadow: var(--ios-shadow);
+  border: 1px solid transparent;
+  transition: border-color 0.15s;
+}
+.todo-quick-add:focus-within {
+  border-color: var(--primary-strong);
+}
+.todo-quick-plus {
+  font-size: 20px;
+  color: var(--primary-strong);
+}
+.todo-quick-add input {
+  border: 0 !important;
+  background: none;
+  margin: 0;
+  box-shadow: none !important;
+  min-height: 40px;
+  font-size: var(--fs-body);
+}
+.todo-quick-add input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.todo-quick-add input:not(.todo-quick-date) {
+  flex: 1;
+  min-width: 120px;
+}
+.todo-quick-date {
+  width: auto;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-s);
+  color: var(--text-3);
+  font-size: var(--fs-label) !important;
+  background: var(--surface-sub, rgba(118, 118, 128, 0.1)) !important;
+}
+.todo-quick-submit {
+  border: 0;
+  border-radius: var(--r-m, 12px);
+  background: var(--primary-strong);
+  color: #fff;
+  font-weight: 600;
+  padding: 0 var(--sp-4);
+  min-height: 40px;
+  cursor: pointer;
+}
+.todo-quick-submit:disabled {
+  background: var(--surface-sub, #e6eef9);
+  color: var(--text-3);
+  cursor: default;
+}
+.todo-quick-add > .alert {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* 묶음 */
+.todo-group {
+  margin-bottom: var(--sp-5);
+}
+.todo-group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--sp-2) 4px;
+  font-size: var(--fs-label);
+  font-weight: 700;
+  color: var(--navy);
+}
+.todo-group-title > span {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-sub, rgba(118, 118, 128, 0.12));
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  text-align: center;
+}
+.todo-group.over .todo-group-title {
+  color: var(--danger);
+}
+.todo-group.over .todo-group-title > span {
+  background: var(--danger-bg, #fdecea);
+  color: var(--danger);
+}
+.todo-group.today .todo-group-title > span {
+  background: var(--light-blue, #e8f1ff);
+  color: var(--primary-strong);
+}
+.todo-done-toggle {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--text-3);
+}
+.todo-done-toggle i {
+  font-style: normal;
+  font-size: 11px;
+}
+.todo-card {
+  border-radius: var(--r-l);
+  background: var(--white);
+  box-shadow: var(--ios-shadow);
+  overflow: hidden;
+}
+
+/* 한 줄 (TaskItem variant="todo") */
+.todo-card > li.todo.todo-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 12px var(--sp-4);
+  border: 0;
+  border-bottom: 1px solid var(--ios-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.todo-card > li.todo.todo-row:last-child {
+  border-bottom: 0;
+}
+.todo-row .todo-check {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.todo-row input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 50%;
+  transition: background 0.15s, border-color 0.15s;
+}
+.todo-row input[type='checkbox']:hover:not(:checked) {
+  border-color: var(--primary-strong);
+}
+.todo-row .todo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.todo-row .todo-body b {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.todo-row.done .todo-body b {
+  text-decoration: line-through;
+  color: var(--text-3);
+  font-weight: 500;
+}
+.todo-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.todo-who::before {
+  content: '👤 ';
+  font-size: 10px;
+}
+.todo-due {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-sub, rgba(118, 118, 128, 0.1));
+  color: var(--text-2);
+}
+.todo-due.today {
+  background: var(--light-blue, #e8f1ff);
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+.todo-due.over {
+  background: var(--danger-bg, #fdecea);
+  color: var(--danger);
+  font-weight: 600;
+}
+.todo-row.done .todo-due {
+  opacity: 0.6;
+}
+.todo-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+.todo-act {
+  border: 0;
+  background: none;
+  padding: 6px 8px;
+  min-height: 32px;
+  border-radius: var(--r-s);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.todo-act:hover:not(:disabled) {
+  background: var(--surface-sub, rgba(118, 118, 128, 0.1));
+  color: var(--primary-strong);
+}
+.todo-act.danger:hover:not(:disabled) {
+  color: var(--danger);
+}
+.todo-row > .alert {
+  flex-basis: 100%;
+}
+.todo-row:has(> .alert) {
+  flex-wrap: wrap;
+}
+/* 수정 중인 줄 (TaskItem 의 수정 폼) */
+.todo-card > li > .manual-form {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: var(--sp-4);
+}
+
+@media screen and (min-width: 1024px) and (min-height: 500px) {
+  .todo-app {
+    width: 100%;
+  }
+  .todo-card > li.todo.todo-row:hover {
+    background: var(--row-hover, rgba(0, 0, 0, 0.02));
+  }
+  .todo-row .todo-actions {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .todo-row:hover .todo-actions,
+  .todo-row:focus-within .todo-actions {
+    opacity: 1;
+  }
+}

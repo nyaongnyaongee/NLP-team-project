@@ -40,3 +40,17 @@ def test_어른_실명도_에_대한_로부터_앞에서_가려진다(text):
     masked, mp = m.mask(text)
     assert "박서연" not in masked and "김민지" not in masked
     assert m.unmask(masked, mp) == text
+
+
+def test_오타_섞인_글의_일반_명사를_이름으로_가리지_않는다():
+    # Kiwi 가 오타 많은 글 전체로는 「인성이」를 인성/NNP + 이/XSN 로 읽음 → 예전엔 가짜 이름으로 바뀌어
+    # 정제문에 「인성이 일로 사과문을…」처럼 사람 이름으로 나왔음
+    text = "야 너 미쳣냐 ?? 내가 너한테 11시에 전화했믄데 왜안받아 ㄴ 인성이 그러고도 내 자식한테 인성교육을 한다고??"
+    for roster in (load_sample_roster(), []):
+        masked, mp = get_masker(roster, []).mask(text)
+        assert masked == text and not mp.orig2fake
+
+
+def test_사전에_없는_이름은_그대로_가려진다():
+    masked, _ = get_masker([], []).mask("하준이 부모님께 연락드려요. 서윤이가 다쳤대요")
+    assert "하준" not in masked and "서윤" not in masked

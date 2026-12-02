@@ -16,6 +16,7 @@ import './design/page-clean.css' // 화면 제목 통일 (한 줄 제목 · 개�
 import './design/empty-state.css' // 빈 화면 (아이콘 · 제목 · 설명 · 단추)
 import './design/calendar.css' // 월 달력 (휴대폰 점 · PC 큰 달력)
 import './design/desktop.css' // PC: 왼쪽 세로 막대 + 화면 끝까지 쓰는 내용 (넓은 화면에서만, 마지막에 읽어야 함)
+import './design/todo-list.css' // 투두리스트 한 줄 목록 (desktop.css 뒤)
 import './design/login.css' // 로그인 화면 (PC 는 소개 · 카드 두 칸, desktop.css 뒤에 읽어야 함)
 
 // 서비스워커(앱 셸 캐시): 운영 빌드에서만 등록한다. 개발 중 옛 화면이 남지 않게. 실패해도 앱에는 영향 없다.
