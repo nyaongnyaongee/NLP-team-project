@@ -31,6 +31,16 @@ export default function ScenarioMini({ convId, replied }: { convId: number; repl
     return () => window.clearTimeout(t)
   }, [playing, shown])
 
+  // 입력칸을 누르면 접는다 (펼친 카드가 대화 · 키보드 위를 가리지 않게). 접힌 줄에도 할 말이 보인다
+  useEffect(() => {
+    if (!open) return
+    function onFocus(e: FocusEvent) {
+      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) setOpen(false)
+    }
+    document.addEventListener('focusin', onFocus)
+    return () => document.removeEventListener('focusin', onFocus)
+  }, [open])
+
   useEffect(() => {
     if (scenario && act2 && shown >= total) markAct2Seen(convId) // 끝까지 본 뒤에만 (안 열어 봤으면 다음에도 연출)
   }, [scenario, act2, shown, total, convId])
@@ -42,7 +52,7 @@ export default function ScenarioMini({ convId, replied }: { convId: number; repl
     <div className={`scenario-mini${open ? ' open' : ''}${waiting ? ' waiting' : ''}`}>
       <button type="button" className="scenario-mini-bar" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span aria-hidden="true">{scenario.emoji}</span>
-        <b>{scenario.title}</b>
+        <b>{open || waiting ? scenario.title : `💬 ${missions.join(' · ')}`}</b>
         <span className={`scenario-mini-act${act2 ? ' two' : ''}`}>
           {waiting ? '2막 도착 🔔 눌러서 보기' : act2 ? '2막' : '1막'}
         </span>
@@ -53,11 +63,6 @@ export default function ScenarioMini({ convId, replied }: { convId: number; repl
           {act2 ? (
             <>
               <div className="scene-phone">
-                <div className="scene-phone-bar">
-                  <span>‹</span>
-                  <b>{scenario.scene.room}</b>
-                  <span aria-hidden="true">☰</span>
-                </div>
                 <SceneThread messages={scenario.act2.messages} shown={shown} typing={playing} />
               </div>
               {shown >= total && <p className="scene-thought">💭 {scenario.act2.thought}</p>}
@@ -73,7 +78,6 @@ export default function ScenarioMini({ convId, replied }: { convId: number; repl
               ))}
             </ul>
           )}
-          {!act2 && <p className="scenario-rule">선생님 답이 오면 2막이 시작돼요.</p>}
         </div>
       )}
     </div>

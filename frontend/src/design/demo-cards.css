@@ -594,7 +594,7 @@
 }
 .scenario-mini-body {
   padding: 0 12px 10px;
-  max-height: 50vh; /* 입력칸 위에 붙어 있으니 펼쳐도 대화를 다 가리지 않게 */
+  max-height: 28vh; /* 입력칸 위에 붙어 있으니 펼쳐도 대화를 다 가리지 않게 */
   overflow-y: auto;
 }
 .scenario-mini-body .scene-thought {
@@ -605,4 +605,56 @@
 }
 .scenario-mini-body .scenario-missions {
   margin: 8px 0 6px;
+}
+
+/* 채팅방 카드는 대화를 가리지 않게 작게: 휴대폰 틀 없이 말풍선만 촘촘히, 글씨 한 단계 작게 */
+.scenario-mini-body .scene-phone {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.scenario-mini-body .scene-thread {
+  min-height: 0;
+  padding: 6px 8px;
+  gap: 3px;
+}
+.scenario-mini-body .scene-from {
+  margin: 0 0 1px 2px;
+  font-size: 10.5px;
+}
+.scenario-mini-body .scene-bubble {
+  padding: 4px 9px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.scenario-mini-body .scene-photo {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  height: auto;
+  padding: 4px 9px;
+  flex-direction: row;
+  gap: 4px;
+  font-size: 14px;
+}
+.scenario-mini-body .scene-typing {
+  padding: 6px 9px;
+}
+.scenario-mini-body .scene-thought {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.scenario-mini-body .scenario-missions {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+}
+.scenario-mini-body .scenario-missions li + li {
+  margin-top: 2px;
+}
+.scenario-mini-body .scenario-missions li:not(.scenario-missions-head) {
+  font-size: 13px;
+}
+.scenario-mini-bar {
+  min-height: 40px;
+  padding: 6px 12px;
 }
