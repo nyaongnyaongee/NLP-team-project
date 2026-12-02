@@ -117,9 +117,31 @@ def test_지어낸_이름이_있으면_실패():
     assert result["status"] == "failed" and "민재" in result["error"]
 
 
-def test_정제문이_비어_있으면_실패():
-    result, _ = run(lambda m: reply(good(m, refined="  ")))
+def test_정제문이_비어_있으면_실패():  # 거친 글(abusive)이 아니면. 거친 글이면 차단 (아래)
+    result, _ = run(lambda m: reply(good(m, refined="  ", abusive=False)))
     assert result["status"] == "failed"
+
+
+def test_정제문_끝에_붙은_중괄호는_걷어낸다():
+    result, _ = run(lambda m: reply(good(m, refined=m.split(".")[0] + ". 속상해요.}")))
+    assert result["status"] == "done"
+    assert result["refined_text"].endswith("속상해요.")
+
+
+def test_정제문_가운데_원문에_없는_중괄호가_있으면_실패():
+    result, _ = run(lambda m: reply(good(m, refined=m.split(".")[0] + ".} 속상해요.")))
+    assert result["status"] == "failed"
+    assert "중괄호" in result["error"]
+
+
+def test_원문에_중괄호가_있으면_그대로_둔다():
+    def call(masked):
+        return reply({"abusive": False, "quotes": [], "topic": "준비물", "requests": [], "threats": [],
+                      "deadline": None, "refined": "준비물 {색종이} 챙길게요}"})
+
+    result = refine_message("준비물 {색종이} 챙길게요}", ROSTER, ADULTS, call=call)
+    assert result["status"] == "done"
+    assert result["refined_text"] == "준비물 {색종이} 챙길게요}"
 
 
 def test_deadline_이_null_이면_그대로_null():
@@ -200,3 +222,15 @@ def test_Sonnet_은_거절_대비_fallback_을_켠다():
     plain, beta = {}, {}
     ai_client.call_refine("가린 글", model="claude-sonnet-5-5", client=fake_client(plain, beta))
     assert not plain and beta["fallbacks"] == "default" and beta["betas"] == [ai_client.FALLBACK_BETA]
+
+
+def test_욕설만_있어_정제문이_비면_차단():
+    result, _ = run(lambda m: reply(good(m, refined="", quotes=[], requests=[], deadline=None)))
+    assert result["status"] == "done" and result["refined_text"] is None
+    assert result["analysis"]["blocked"] is True and result["error"] is None
+
+
+def test_욕설만_있는_글에_괄호_설명을_쓰면_그것도_차단():
+    result, _ = run(lambda m: reply(good(m, refined="(구체적인 내용 없이 욕설만 적힌 메시지예요.)", quotes=[],
+                                         requests=[], deadline=None)))
+    assert result["status"] == "done" and result["refined_text"] is None and result["analysis"]["blocked"] is True
