@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { heatLabel, type Scenario } from './scenarios'
+import { heatLabel, loadMissions, saveMissions, type Scenario } from './scenarios'
 
 const STEP_MS = 1100 // 메시지 하나가 도착하는 간격 (「입력 중…」 → 말풍선)
 
@@ -23,7 +23,7 @@ export default function ScenarioCard({ scenario, compact = false, onClose, close
   const { scene } = scenario
   const total = scene.messages.length
   const [shown, setShown] = useState(() => (compact || prefersReducedMotion() ? total : 0))
-  const [done, setDone] = useState<boolean[]>(() => scenario.missions.map(() => false))
+  const [done, setDone] = useState<boolean[]>(() => loadMissions(scenario))
   const finished = shown >= total
 
   useEffect(() => {
@@ -103,7 +103,11 @@ export default function ScenarioCard({ scenario, compact = false, onClose, close
                       <input
                         type="checkbox"
                         checked={done[i]}
-                        onChange={() => setDone((old) => old.map((v, j) => (j === i ? !v : v)))}
+                        onChange={() => {
+                          const next = done.map((v, j) => (j === i ? !v : v))
+                          setDone(next)
+                          saveMissions(scenario, next)
+                        }}
                       />
                       <span>{m}</span>
                     </label>

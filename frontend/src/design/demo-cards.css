@@ -514,3 +514,63 @@
 .scenario-fire {
   white-space: nowrap;
 }
+
+/* 학부모 채팅방 위 작은 역할 카드 (ScenarioMini) */
+.scenario-mini {
+  margin: 0 0 8px;
+  border-radius: 14px;
+  background: #fff7ef;
+  border: 1px solid #f3d9c4;
+  word-break: keep-all;
+}
+.scenario-mini-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.scenario-mini-bar b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scenario-mini-count {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fde3cf;
+  color: #b4541c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.scenario-mini-count.all {
+  background: #e3f5e6;
+  color: #23813a;
+}
+.scenario-mini-bar i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--secondary);
+}
+.scenario-mini-body {
+  padding: 0 12px 10px;
+  max-height: 40vh; /* 입력칸 위에 붙어 있으니 펼쳐도 대화를 다 가리지 않게 */
+  overflow-y: auto;
+}
+.scenario-mini-body .scene-thought {
+  margin: 0;
+}
+.scenario-mini-body .scenario-missions {
+  margin: 8px 0 6px;
+}

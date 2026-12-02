@@ -14,6 +14,7 @@ import { useMarkRead } from '../chat/useMarkRead'
 import { useMessages } from '../chat/useMessages'
 import EmptyState from '../../components/EmptyState'
 import { ChatIcon } from '../../components/icons'
+import ScenarioMini from '../demo/ScenarioMini'
 
 // 학부모 대화방. 정제 상태(메시지 status)는 읽지도 표시하지도 않는다 (중대 5).
 // 다만 내 글이 다듬어져 갔는지(refined)는 말풍선 아래에 「정제됨」으로 알리고, 누르면 선생님께 간 정제문을 펼친다.
@@ -175,6 +176,7 @@ export default function ParentChat({
       ) : (
         <div className="chat-compose">
           <NewMessageButton visible={showNew} onClick={() => scrollToBottom()} />
+          <ScenarioMini />
           <MessageForm id="parent-message" label="선생님께 메시지 쓰기" onSend={onSend} />
         </div>
       )}

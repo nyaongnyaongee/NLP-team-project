@@ -159,3 +159,27 @@ export function saveScenarioId(id: string | null): void {
     // 저장하지 못해도 이번 화면에는 보인다
   }
 }
+
+// 미션 체크: 작성 화면의 역할 카드와 채팅방 위 작은 카드가 같은 체크를 쓴다 (이 폰에만)
+const MISSION_KEY = 'ieum.demoMissions.'
+
+export function loadMissions(s: Scenario): boolean[] {
+  try {
+    const raw = sessionStorage.getItem(MISSION_KEY + s.id) ?? localStorage.getItem(MISSION_KEY + s.id)
+    const arr: unknown = raw ? JSON.parse(raw) : null
+    if (Array.isArray(arr) && arr.length === s.missions.length) return arr.map(Boolean)
+  } catch {
+    // 못 읽으면 처음부터
+  }
+  return s.missions.map(() => false)
+}
+
+export function saveMissions(s: Scenario, done: boolean[]): void {
+  try {
+    const raw = JSON.stringify(done)
+    sessionStorage.setItem(MISSION_KEY + s.id, raw)
+    localStorage.setItem(MISSION_KEY + s.id, raw)
+  } catch {
+    // 저장하지 못해도 이번 화면에는 보인다
+  }
+}
