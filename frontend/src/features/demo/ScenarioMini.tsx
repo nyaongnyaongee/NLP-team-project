@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { getDemoSettings } from '../../api/demo'
 import { act2Seen, findScenario, loadScenarioId, markAct2Seen } from './scenarios'
 import SceneThread from './SceneThread'
 
@@ -7,17 +8,30 @@ const STEP_MS = 1100
 // 시연 중 학부모 채팅방 입력칸 위의 작은 역할 카드: 보낸 뒤에도 상황이 이어지게.
 // 1막 = 「이렇게 따져 보세요」. 선생님 답장이 도착하면(replied) 2막: 장면 휴대폰에 새 메시지가 하나씩 와서
 // 화를 다시 붙이고, 새로 할 말이 뜬다. 2막은 한 번만 펼쳐 보이고 다음부터는 다 보인 채로.
-export default function ScenarioMini({ convId, replied }: { convId: number; replied: boolean }) {
+// replies = 내가 처음 보낸 뒤 온 선생님 답 수. 답이 올 때마다 교사의 「2막」 스위치를 다시 확인한다 (꺼져 있으면 1막만)
+export default function ScenarioMini({ convId, replies }: { convId: number; replies: number }) {
   const [scenario] = useState(() => findScenario(loadScenarioId()))
   const [seenBefore] = useState(() => (scenario ? act2Seen(convId) : false))
   const [open, setOpen] = useState(false)
   const [act2, setAct2] = useState(seenBefore)
   const total = scenario?.act2.messages.length ?? 0
   const [shown, setShown] = useState(seenBefore ? total : 0)
+  const [allowed, setAllowed] = useState(false) // 교사가 2막을 켜 두었는가 (답이 온 뒤에 물어본다)
+
+  useEffect(() => {
+    if (!scenario || act2 || replies === 0) return
+    let alive = true
+    getDemoSettings()
+      .then((s) => alive && setAllowed(s.act2))
+      .catch(() => alive && setAllowed(true)) // 못 물어보면 원래대로 2막
+    return () => {
+      alive = false
+    }
+  }, [scenario, act2, replies])
 
   // 선생님 답이 처음 도착하면 2막 「도착」만 알린다 (렌더 중 상태 맞추기).
   // 저절로 펼치지 않는다 — 학부모가 선생님 답을 먼저 읽고, 카드를 눌러 열면 그때 메시지가 하나씩 온다
-  if (scenario && replied && !act2) {
+  if (scenario && replies > 0 && allowed && !act2) {
     setAct2(true)
     setOpen(false) // 1막 카드를 펼쳐 둔 채였어도 접어서 선생님 답이 보이게
     setShown(0)

@@ -54,7 +54,9 @@ export default function ParentChat({
   // 대화를 열면 맨 아래로, 새 글이 오면 아래를 보는 중일 때만 따라가고 위를 보는 중이면 「새 메시지」 버튼
   // 시연 2막 신호: 내가 처음 보낸 뒤에 선생님 답이 왔는가
   const firstMine = messages.find((m) => m.sender_id !== conversation.teacher_id)
-  const replied = !!firstMine && messages.some((m) => m.sender_id === conversation.teacher_id && m.created_at > firstMine.created_at)
+  const replies = firstMine
+    ? messages.filter((m) => m.sender_id === conversation.teacher_id && m.created_at > firstMine.created_at).length
+    : 0
   const { logRef, showNew, scrollToBottom } = useChatScroll(messages, (m) => m.sender_id !== conversation.teacher_id)
 
   // 종료된 대화에는 보낼 수 없다 (서버도 409). 입력창 대신 안내를 보인다.
@@ -179,7 +181,7 @@ export default function ParentChat({
       ) : (
         <div className="chat-compose">
           <NewMessageButton visible={showNew} onClick={() => scrollToBottom()} />
-          <ScenarioMini key={conversation.id} convId={conversation.id} replied={replied} />
+          <ScenarioMini key={conversation.id} convId={conversation.id} replies={replies} />
           <MessageForm id="parent-message" label="선생님께 메시지 쓰기" onSend={onSend} />
         </div>
       )}
