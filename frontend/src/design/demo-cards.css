@@ -545,7 +545,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.scenario-mini-count {
+.scenario-mini-act {
   flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 999px;
@@ -554,9 +554,34 @@
   font-size: 12px;
   font-weight: 700;
 }
-.scenario-mini-count.all {
-  background: #e3f5e6;
-  color: #23813a;
+.scenario-mini-act.two {
+  background: #e0702f;
+  color: #fff;
+}
+.scenario-mini.fresh .scenario-mini-act.two {
+  animation: act2-ping 1.2s ease-in-out 3;
+}
+@keyframes act2-ping {
+  50% { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scenario-mini.fresh .scenario-mini-act.two { animation: none; }
+}
+.scenario-missions-head {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #b4541c;
+}
+.scenario-missions li:not(.scenario-missions-head) {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14px;
+}
+.scenario-missions li:not(.scenario-missions-head)::before {
+  content: '•';
+  position: absolute;
+  left: 2px;
+  color: #e0702f;
 }
 .scenario-mini-bar i {
   font-style: normal;
@@ -565,10 +590,13 @@
 }
 .scenario-mini-body {
   padding: 0 12px 10px;
-  max-height: 40vh; /* 입력칸 위에 붙어 있으니 펼쳐도 대화를 다 가리지 않게 */
+  max-height: 50vh; /* 입력칸 위에 붙어 있으니 펼쳐도 대화를 다 가리지 않게 */
   overflow-y: auto;
 }
 .scenario-mini-body .scene-thought {
+  margin: 8px 0 0;
+}
+.scenario-mini-body .scene-phone {
   margin: 0;
 }
 .scenario-mini-body .scenario-missions {
