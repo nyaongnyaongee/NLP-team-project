@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.routers import auth, complaints, conversations, drafts, events, faqs, messages, notices, reports, students, todos, ws
+from app.routers import auth, complaints, conversations, demo, drafts, events, faqs, messages, notices, reports, students, todos, ws
 
 app = FastAPI(title="이음")
 app.add_middleware(
@@ -23,6 +23,7 @@ app.include_router(faqs.router)
 app.include_router(reports.router)
 app.include_router(complaints.router)
 app.include_router(students.router)
+app.include_router(demo.router)
 app.include_router(ws.router)
 
 

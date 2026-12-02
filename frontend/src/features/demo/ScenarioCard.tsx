@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { heatLabel, type Scenario } from './scenarios'
+import SceneThread from './SceneThread'
 
 const STEP_MS = 1100 // 메시지 하나가 도착하는 간격 (「입력 중…」 → 말풍선)
 
@@ -23,7 +24,6 @@ export default function ScenarioCard({ scenario, compact = false, onClose, close
   const { scene } = scenario
   const total = scene.messages.length
   const [shown, setShown] = useState(() => (compact || prefersReducedMotion() ? total : 0))
-  const [done, setDone] = useState<boolean[]>(() => scenario.missions.map(() => false))
   const finished = shown >= total
 
   useEffect(() => {
@@ -63,60 +63,26 @@ export default function ScenarioCard({ scenario, compact = false, onClose, close
               <b>{scene.room}</b>
               <span aria-hidden="true">☰</span>
             </div>
-            <ol className="scene-thread">
-              {scene.messages.slice(0, shown).map((m, i) => {
-                const firstOfRun = i === 0 || scene.messages[i - 1].from !== m.from
-                return (
-                  <li key={i} className="scene-msg">
-                    {firstOfRun && <span className="scene-from">{m.from}</span>}
-                    {m.photo ? (
-                      <span className="scene-bubble scene-photo" role="img" aria-label={m.text}>
-                        <span aria-hidden="true">🩹</span>
-                        <small>{m.text}</small>
-                      </span>
-                    ) : (
-                      <span className="scene-bubble">{m.text}</span>
-                    )}
-                  </li>
-                )
-              })}
-              {!finished && (
-                <li className="scene-msg">
-                  <span className="scene-bubble scene-typing" aria-label="입력 중">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                </li>
-              )}
-            </ol>
+            <SceneThread messages={scene.messages} shown={shown} typing={!finished} />
           </div>
 
           {finished && (
             <div className="scene-after">
-              <p className="scene-thought">💭 {scene.thought}</p>
-              <p className="scene-now">지금, 담임 선생님께 메시지를 보낸다.</p>
-              <ul className="scenario-missions">
-                {scenario.missions.map((m, i) => (
-                  <li key={m}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={done[i]}
-                        onChange={() => setDone((old) => old.map((v, j) => (j === i ? !v : v)))}
-                      />
-                      <span>{m}</span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
+              <div className="scene-angry">
+                <p>💭 {scene.thought}</p>
+                <ul>
+                  {scenario.missions.map((m) => (
+                    <li key={m}>👉 {m}</li>
+                  ))}
+                </ul>
+              </div>
               {scenario.note && <p className="scenario-note">{scenario.note}</p>}
               <p className="scenario-rule">
-                참지 말고 보내세요. <b>욕설 · 반말 대환영.</b> 선생님 화면에 어떻게 도착하는지는… 보내 보면 압니다 🔓
+                <b>욕설 · 반말 대환영</b>
+                <button type="button" className="link-button scene-replay" onClick={() => setShown(0)}>
+                  ↺ 다시 보기
+                </button>
               </p>
-              <button type="button" className="link-button scene-replay" onClick={() => setShown(0)}>
-                ↺ 장면 다시 보기
-              </button>
             </div>
           )}
         </>

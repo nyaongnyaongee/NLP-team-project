@@ -481,8 +481,16 @@
   color: #2b3440;
 }
 .scene-replay {
-  margin-top: 6px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  min-height: 0;
   font-size: 12.5px;
+}
+.scene-after .scenario-rule {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
 }
 @keyframes scene-in {
   from {
@@ -513,4 +521,258 @@
 }
 .scenario-fire {
   white-space: nowrap;
+}
+
+/* 학부모 채팅방 위 작은 역할 카드 (ScenarioMini) */
+.scenario-mini {
+  margin: 0 0 8px;
+  border-radius: 14px;
+  background: #fff7ef;
+  border: 1px solid #f3d9c4;
+  word-break: keep-all;
+}
+.scenario-mini-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.scenario-mini-bar b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scenario-mini-act {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fde3cf;
+  color: #b4541c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.scenario-mini-act.two {
+  background: #e0702f;
+  color: #fff;
+}
+.scenario-mini.waiting {
+  border-color: #e0702f;
+  box-shadow: 0 0 0 3px rgba(224, 112, 47, 0.18);
+}
+.scenario-mini.waiting .scenario-mini-act.two {
+  animation: act2-ping 1.2s ease-in-out infinite;
+}
+@keyframes act2-ping {
+  50% { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scenario-mini.waiting .scenario-mini-act.two { animation: none; }
+}
+.scenario-missions-head {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #b4541c;
+}
+.scenario-missions li:not(.scenario-missions-head) {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14px;
+}
+.scenario-missions li:not(.scenario-missions-head)::before {
+  content: '•';
+  position: absolute;
+  left: 2px;
+  color: #e0702f;
+}
+.scenario-mini-bar i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--secondary);
+}
+.scenario-mini-body {
+  padding: 0 12px 10px;
+  max-height: 28vh; /* 입력칸 위에 붙어 있으니 펼쳐도 대화를 다 가리지 않게 */
+  overflow-y: auto;
+}
+.scenario-mini-body .scene-thought {
+  margin: 8px 0 0;
+}
+.scenario-mini-body .scene-phone {
+  margin: 0;
+}
+.scenario-mini-body .scenario-missions {
+  margin: 8px 0 6px;
+}
+
+/* 채팅방 카드는 대화를 가리지 않게 작게: 휴대폰 틀 없이 말풍선만 촘촘히, 글씨 한 단계 작게 */
+.scenario-mini-body .scene-phone {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.scenario-mini-body .scene-thread {
+  min-height: 0;
+  padding: 6px 8px;
+  gap: 3px;
+}
+.scenario-mini-body .scene-from {
+  margin: 0 0 1px 2px;
+  font-size: 10.5px;
+}
+.scenario-mini-body .scene-bubble {
+  padding: 4px 9px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.scenario-mini-body .scene-photo {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  height: auto;
+  padding: 4px 9px;
+  flex-direction: row;
+  gap: 4px;
+  font-size: 14px;
+}
+.scenario-mini-body .scene-typing {
+  padding: 6px 9px;
+}
+.scenario-mini-body .scene-thought {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.scenario-mini-body .scenario-missions {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+}
+.scenario-mini-body .scenario-missions li + li {
+  margin-top: 2px;
+}
+.scenario-mini-body .scenario-missions li:not(.scenario-missions-head) {
+  font-size: 13px;
+}
+.scenario-mini-bar {
+  min-height: 40px;
+  padding: 6px 12px;
+}
+
+/* 속마음 + 할 말 한 상자: 무엇이 열받는지 → 그래서 어떻게 따질지 */
+.scene-angry {
+  margin: 12px 0 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff1e7;
+  color: #7a3a12;
+  animation: scene-in 0.35s ease-out;
+}
+.scene-angry p {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.scene-angry ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 6px 0 0;
+  border-top: 1px dashed #f0c7a8;
+}
+.scene-angry li {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #b4541c;
+}
+.scene-angry li + li {
+  margin-top: 2px;
+}
+.scenario-mini-body .scene-angry {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+}
+.scenario-mini-body .scene-angry p {
+  font-size: 13px;
+}
+.scenario-mini-body .scene-angry li {
+  font-size: 12.5px;
+}
+
+/* 교사 학생 탭: 시연 2막 스위치 */
+.demo-act2-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--ios-hairline, #e5e5ea);
+}
+.demo-act2-row b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.demo-switch {
+  flex-shrink: 0;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.32);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.demo-switch.on {
+  background: #34c759;
+}
+.demo-switch span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+.demo-switch.on span {
+  transform: translateX(20px);
+}
+.demo-switch:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.demo-cleanup-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+.demo-cleanup {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(118, 118, 128, 0.12);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo-cleanup.danger {
+  background: var(--danger, #e5484d);
+  color: #fff;
+}
+.demo-cleanup:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
