@@ -10,3 +10,17 @@ export function getDemoSettings(): Promise<DemoSettings> {
 export function setDemoSettings(settings: DemoSettings): Promise<DemoSettings> {
   return request<DemoSettings>('/demo/settings', { method: 'POST', json: settings })
 }
+
+// 시연 기록 지우기 (교사만): 손님 학부모가 남긴 것 · 예시 아닌 민원 · 직접 넣은 할 일을 지우고 예시만 남긴다. 지운 개수
+export type DemoCleanup = {
+  parents: number
+  students: number
+  conversations: number
+  messages: number
+  tasks: number
+  complaints: number
+}
+
+export function cleanupDemo(): Promise<DemoCleanup> {
+  return request<DemoCleanup>('/demo/cleanup', { method: 'POST' })
+}
