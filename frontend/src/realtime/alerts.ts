@@ -101,3 +101,31 @@ export function alertNewMessage(title: string, body: string, onClick?: () => voi
     // 휴대폰 Safari 등 페이지에서 알림 창을 못 만드는 브라우저는 소리만
   }
 }
+
+// 화면 위 도착 배너 (iOS 알림처럼 위에서 내려왔다가 몇 초 뒤 올라감). 알림이 꺼져 있으면 안 띄운다.
+export type Banner = { id: number; title: string; body: string; onClick?: () => void }
+let banner: Banner | null = null
+let bannerSeq = 0
+const bannerListeners = new Set<() => void>()
+
+export function showBanner(title: string, body: string, onClick?: () => void): void {
+  if (!enabled) return
+  banner = { id: ++bannerSeq, title, body, onClick }
+  bannerListeners.forEach((l) => l())
+}
+
+export function dismissBanner(id: number): void {
+  if (banner?.id !== id) return
+  banner = null
+  bannerListeners.forEach((l) => l())
+}
+
+export function useBanner(): Banner | null {
+  return useSyncExternalStore(
+    (l) => {
+      bannerListeners.add(l)
+      return () => bannerListeners.delete(l)
+    },
+    () => banner,
+  )
+}

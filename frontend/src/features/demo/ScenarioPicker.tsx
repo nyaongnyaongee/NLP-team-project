@@ -15,7 +15,7 @@ export default function ScenarioPicker() {
     <section className="scenario-picker" aria-label="상황 고르기">
       <p className="scenario-intro">🎭 오늘 당신은 「그 학부모」입니다</p>
       <h2>어떤 학부모가 되어 볼까요?</h2>
-      <p className="sub">모두 실제 선생님들이 겪은 일이에요. 순한맛부터 지옥맛까지, 하나를 고르면 상황이 펼쳐집니다.</p>
+      <p className="sub">모두 실제 선생님들이 겪은 일이에요. 순한맛부터 아주 매운맛까지, 하나를 고르면 상황이 펼쳐집니다.</p>
       <div className="scenario-choices">
         {SCENARIOS.map((s) => {
           const { fire, level } = heatLabel(s)

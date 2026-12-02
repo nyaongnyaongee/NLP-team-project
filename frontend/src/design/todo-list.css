@@ -1,24 +1,17 @@
 /* 투두리스트 (TodosTab): 할 일 앱 모양 — 머리(날짜 · 진행 막대) · 빠른 추가 · 기한별 묶음 카드.
    화면 끝까지 차는 흰 판은 쓰지 않는다. desktop.css 뒤에 읽는다. */
 .todo-app {
-  max-width: 760px;
-  margin: 0 auto;
+  max-width: 880px; /* 다른 화면처럼 왼쪽 정렬, 목록만 읽기 좋은 폭으로 */
   padding-bottom: var(--sp-6);
 }
 .todo-app-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
-  margin-bottom: var(--sp-4);
 }
 .todo-app-head h2 {
   margin: 0;
-}
-.todo-app-date {
-  margin: 2px 0 0;
-  font-size: var(--fs-label);
-  color: var(--text-3);
 }
 .todo-progress {
   display: flex;

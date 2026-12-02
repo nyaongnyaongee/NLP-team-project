@@ -15,6 +15,7 @@ import { useSync } from '../../realtime/useSync'
 import ConversationsTab from './ConversationsTab'
 import StudentsTab from './StudentsTab'
 import { useNewMessageAlert } from './useNewMessageAlert'
+import MessageBanner from './MessageBanner'
 import TeacherComplaints from '../complaints/TeacherComplaints'
 import DemoCardsPage from '../demo/DemoCardsPage'
 
@@ -40,6 +41,7 @@ export default function TeacherHome() {
   ]
   return (
     <AppShell title="교사" nav={<BottomNav items={nav} label="교사 메뉴" />}>
+      <MessageBanner />
       <Routes>
         <Route index element={<ConversationsTab />} />
         <Route path="todos" element={<TodosTab />} />

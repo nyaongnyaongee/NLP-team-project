@@ -1,0 +1,29 @@
+/* 패드 세로 (폭 700 ~ 1023px): 폰 틀(가운데 둥근 카드, 최대 430px)을 풀고 화면 전체를 쓴다.
+   메뉴는 폰처럼 아래 막대 그대로, 내용은 읽기 좋은 폭으로 가운데. 1024px 이상은 desktop.css (PC 모양). */
+@media screen and (min-width: 700px) and (max-width: 1023.98px) {
+  html {
+    background: var(--background);
+  }
+  #root {
+    max-width: none;
+    height: 100svh;
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: none;
+  }
+  .stage,
+  .phone-shell,
+  .phone {
+    height: 100%;
+  }
+  .phone > .top,
+  .phone > .content {
+    padding-left: max(24px, calc((100% - 760px) / 2));
+    padding-right: max(24px, calc((100% - 760px) / 2));
+  }
+  .phone > .bottom {
+    padding-left: max(16px, calc((100% - 760px) / 2));
+    padding-right: max(16px, calc((100% - 760px) / 2));
+  }
+}

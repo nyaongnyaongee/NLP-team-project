@@ -526,3 +526,17 @@ small) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* 교사 「내 이관 신청」 상태 탭: 좁은 칸(패드 가로 등)에서도 세 칸이 똑같이 나눠 쓰고 잘리지 않게 */
+.teacher-complaints .complaint-status-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+}
+.teacher-complaints .complaint-status-tabs button {
+  min-width: 0;
+  padding: var(--sp-2) 4px;
+  white-space: normal;
+  word-break: keep-all;
+  line-height: 1.25;
+}
