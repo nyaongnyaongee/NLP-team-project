@@ -18,7 +18,7 @@ export default function DemoCardsPage() {
   useEffect(() => {
     if (!url) return
     let alive = true
-    QRCode.toDataURL(url, { margin: 1, width: 640 })
+    QRCode.toDataURL(url, { margin: 1, width: 960 })
       .then((src) => alive && setQr(src))
       .catch(() => alive && setQr(null))
     return () => {
