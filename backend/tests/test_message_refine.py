@@ -326,3 +326,17 @@ def test_학부모는_자기_글이_정제됐을_때만_정제문을_본다(clie
     teacher = client.get(f"/conversations/{conv}/messages", headers=auth("teacher1")).json()
     assert all(m["refined"] is None for m in teacher)  # 교사에게는 여전히 안 줌
     assert all(m["analysis"] is None for m in mine)  # 분석은 학부모에게 안 줌
+
+
+def test_욕설만_있는_글은_교사에게_차단으로_학부모에게_차단됨으로(client, auth, ids, refine_with):
+    refine_with(lambda m: reply({"abusive": True, "needs_refinement": True, "quotes": [m], "topic": "교사 언행",
+                                 "requests": [], "threats": [], "deadline": None, "summary": "욕설", "refined": ""}))
+    conv = ids["conv_parent1"]
+    send(client, auth, "parent1", conv, "씨발")
+    teacher = read(client, auth, "teacher1", conv)[0]
+    assert teacher["status"] == "done" and teacher["blocked"] is True
+    assert teacher["raw_text"] is None and teacher["refined_text"] is None
+    parent = read(client, auth, "parent1", conv)[0]
+    assert parent["raw_text"] == "씨발" and parent["blocked"] is True and parent["refined"] is False
+    last = next(c for c in client.get("/conversations", headers=auth("teacher1")).json() if c["id"] == conv)
+    assert last["preview"]["last"]["text"] == "차단된 메시지입니다"

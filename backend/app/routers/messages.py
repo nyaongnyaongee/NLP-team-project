@@ -5,6 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app import demo_chat
 from app.ai.refine import refine_message
 from app.ai.roster import class_roster
 from app.core.auth import current_user
@@ -33,21 +34,29 @@ def _view(msg, user) -> dict:
     - 학부모 글을 교사가 볼 때: 명시적으로 통과한 글은 원문, 그 외 완료된 글은 정제문. 분석은 둘 다 주되 인용문(quotes)은 뺌
     - 학부모가 자기 글을 볼 때: 자기가 쓴 원문 + 정제됐는지(refined). 분석은 교사용이라 뺌.
       refined = true(교사에게 다듬어진 글로 감)일 때만 정제문을 줘서 「정제됨」을 누르면 볼 수 있게 한다.
-      처리 전 · 실패 · 통과는 refined=false, 정제문 없음"""
+      처리 전 · 실패 · 통과는 refined=false, 정제문 없음
+    - 차단(욕설만 있는 글): 양쪽에 blocked=true. 교사는 원문 · 정제문 없음, 학부모는 자기 원문 + 「차단됨」"""
     d = dict(msg)
     if d["status"] == "skip":
         return d
+    d["blocked"] = is_blocked(d)  # 양쪽 다: 교사 「차단된 메시지입니다」, 학부모 말풍선 아래 「차단됨」
     if user["role"] == "teacher":
         if not _is_passthrough(d):
             d["raw_text"] = None
         if d.get("analysis"):
             d["analysis"] = {k: v for k, v in d["analysis"].items() if k != "quotes"}
     else:
-        d["refined"] = d["status"] == "done" and d.get("needs_refinement") is True
+        d["refined"] = d["status"] == "done" and d.get("needs_refinement") is True and not d["blocked"]
         if not d["refined"]:
             d["refined_text"] = None
         d["analysis"] = None
     return d
+
+
+def is_blocked(msg) -> bool:
+    """욕설만 있어 정제문 없이 차단한 학부모 글."""
+    a = msg.get("analysis")
+    return msg["status"] == "done" and isinstance(a, dict) and a.get("blocked") is True
 
 
 def _is_passthrough(msg) -> bool:
@@ -65,6 +74,8 @@ def _result_for_storage(result: dict) -> dict:
     analysis = dict(result["analysis"]) if isinstance(result.get("analysis"), dict) else {}
     in_analysis = analysis.pop("needs_refinement", None)
     decision = result["needs_refinement"] if "needs_refinement" in result else in_analysis
+    if analysis.get("blocked") is True:  # 욕설만 있는 글: 정제문 없이 차단 (교사에게 원문을 주지 않게 needs_refinement=true)
+        return {"status": "done", "refined_text": None, "analysis": analysis, "needs_refinement": True, "error": None}
     if decision is False and not analysis.get("abusive"):
         return {"status": "done", "refined_text": None, "analysis": analysis, "needs_refinement": False,
                 "error": None}
@@ -139,7 +150,9 @@ def refine_again(conv_id: int, msg_id: int, background: BackgroundTasks,
 
 @router.get("/conversations/{conv_id}/messages", response_model=list[MessageOut])
 def read_messages(conv_id: int, db: Session = Depends(get_db), user=Depends(current_user)):
-    _my_conversation(db, conv_id, user)
+    conv = _my_conversation(db, conv_id, user)
+    if demo_chat.is_demo(db, conv) and demo_chat.reset_if_stale(db, conv):  # 예시 방: 다음 사람은 처음부터
+        hub.notify_conversation(conv_id)
     return [_view(m, user) for m in crud.list_messages(db, conv_id)]
 
 

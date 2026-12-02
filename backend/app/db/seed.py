@@ -1,6 +1,6 @@
 # 테스트 데이터 넣기  [어령]   실행: cd backend && python -m app.db.seed
 # 여러 번 돌려도 된다: 없는 계정 · 학생만 더하고, 대화는 처음 만들 때만 넣는다.
-# 학생: teacher1 반 = ai/sample_roster.json 20명 (가명처리 명단과 같은 이름). 예전 DB 의 대화 학생도 반에 넣는다.
+# 학생: teacher1 반 = ai/sample_roster.json 앞 10명 (CLASS_SIZE, 가명처리 명단과 같은 이름). 예전 DB 의 대화 학생도 반에 넣는다.
 # 가족: 학생 20명마다 학부모 계정 하나 (parent1 ↔ 박지민 … parent20 ↔ 홍은우, sample_roster.json 순서). 비밀번호 모두 test1234
 # 학생 이름 = 학부모 성 + sample_roster.json 의 이름 (가명처리기는 성을 떼고 두 글자 이름으로 훑으므로 명단 파일은 이름만 둔다).
 # 예전 DB 에 성 없이 들어간 학생 · 대화 이름은 돌릴 때 성 붙은 이름으로 바꾼다.
@@ -30,6 +30,7 @@ USERS = [  # (role, name, login_id)
 FULL = {child: parent_name[0] + child for _, parent_name, child in FAMILIES}  # 지민 → 박지민
 SEED_CHILDREN = [(login, FULL[child]) for login, _, child in FAMILIES]  # 학부모 ↔ 아이 (성 붙은 이름)
 DEMO_INVITE_CODE = "EUM2026"  # teacher1 반 초대 코드 (발표 화면에 띄울 것). 교사 「학생」 탭에도 보임
+CLASS_SIZE = 10  # teacher1 반 학생 수 (시연에서 너무 많지 않게). 학부모 계정은 20개 그대로, 11번째부터는 아이 없음
 FIRST_CONVERSATIONS = SEED_CHILDREN[:2]  # 처음 만들 때 대화 2개 (parent1 ↔ 지민, parent2 ↔ 민준)
 
 with SessionLocal() as db:
@@ -63,8 +64,9 @@ with SessionLocal() as db:
             {"t": teacher, "g": given, "f": full}).rowcount
         db.execute(text("UPDATE conversations SET student_name = :f WHERE teacher_id = :t AND student_name = :g"),
                    {"t": teacher, "g": given, "f": full})
-    names = [FULL[n] for n in load_sample_roster()] + [r[0] for r in db.execute(
-        text("SELECT DISTINCT student_name FROM conversations WHERE teacher_id = :t"), {"t": teacher}).all()]
+    names = [FULL[n] for n in load_sample_roster()[:CLASS_SIZE]] + [r[0] for r in db.execute(
+        text("SELECT DISTINCT c.student_name FROM conversations c JOIN users p ON p.id = c.parent_id "
+             "WHERE c.teacher_id = :t AND p.login_id <> 'demo-parent'"), {"t": teacher}).all()]  # 예시 방 학생은 반에 안 넣음
     new_students = 0
     for name in dict.fromkeys(names):
         new_students += db.execute(
@@ -89,4 +91,9 @@ with SessionLocal() as db:
     if renamed:
         added.append(f"학생 이름에 성 {renamed}명")
     db.commit()
+    from app import demo_chat
+    demo_chat.ensure(db)  # 시연용 예시 대화방이 없으면 만든다 (교사 목록 맨 위, 할 일 · 일정 추출 보여 주기)
+    from app import demo_complaint
+    demo_complaint.ensure(db)  # 시연용 예시 민원 (이미 신청된 이관 한 건, 보고서 포함)
+    demo_complaint.ensure_candidate(db)  # 이관 신청을 직접 해 보는 예시 대화
     print("시드: " + (", ".join(added) + " 추가" if added else "이미 다 있음 (건너뜀)") + "  (비밀번호 모두 test1234)")

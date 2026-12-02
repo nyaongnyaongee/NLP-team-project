@@ -7,6 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app import demo_chat, demo_complaint
 from app.ai.roster import class_roster
 from app.core.auth import current_user
 from app.db import crud
@@ -142,6 +143,8 @@ def submit_complaint(body: ComplaintIn, background: BackgroundTasks,
         "FROM conversations c WHERE c.id = ANY(:ids)"), {"ids": ids}).mappings().all()
     if len(rows) != len(ids) or any(r["teacher_id"] != user["id"] for r in rows):
         raise HTTPException(404, "선택한 대화를 찾을 수 없습니다")
+    if any(demo_chat.is_demo(db, r) for r in rows):  # 예시 방은 「처음으로」 때 메시지를 다시 써서 근거가 깨진다
+        raise HTTPException(400, "시연용 예시 대화는 민원 이관에 넣을 수 없습니다")
     parent_ids = {r["parent_id"] for r in rows}
     if len(parent_ids) != 1:
         raise HTTPException(400, "같은 학부모와 나눈 대화만 함께 선택해 주세요")
@@ -163,6 +166,7 @@ def submit_complaint(body: ComplaintIn, background: BackgroundTasks,
     if message_count > MAX_REPORT_MESSAGES or character_count > MAX_REPORT_CHARS:
         raise HTTPException(400, "한 신청서에는 메시지 80건, 원문과 사유 합계 3만 자까지만 담을 수 있습니다")
     by_id = {r["id"]: r for r in rows}
+    demo_complaint.clear_candidate_cases(db, ids)  # 이관 신청 예시 대화: 앞 신청을 지우고 한 건만
     case_id = db.execute(text(
         "INSERT INTO complaint_cases (teacher_id, parent_id, reason) VALUES (:t, :p, :r) RETURNING id"),
         {"t": user["id"], "p": parent_id, "r": reason}).scalar_one()
@@ -258,6 +262,8 @@ def get_complaint(case_id: int, response: Response, db: Session = Depends(get_db
             else:
                 visible = messages_router._view(m, user)
                 display = visible["raw_text"] if visible["raw_text"] is not None else visible["refined_text"]
+                if display is None and visible.get("blocked"):
+                    display = "차단된 메시지입니다"
                 raw = m["raw_text"] if who == "teacher" else None
                 refined = visible["refined_text"]
             messages.append({"id": m["id"], "who": who, "text": display, "raw_text": raw,
