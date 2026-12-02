@@ -52,7 +52,7 @@ export default function ScenarioMini({ convId, replied }: { convId: number; repl
     <div className={`scenario-mini${open ? ' open' : ''}${waiting ? ' waiting' : ''}`}>
       <button type="button" className="scenario-mini-bar" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span aria-hidden="true">{scenario.emoji}</span>
-        <b>{open || waiting ? scenario.title : `💬 ${missions.join(' · ')}`}</b>
+        <b>{open || waiting ? scenario.title : `👉 ${missions.join(' · ')}`}</b>
         <span className={`scenario-mini-act${act2 ? ' two' : ''}`}>
           {waiting ? '2막 도착 🔔 눌러서 보기' : act2 ? '2막' : '1막'}
         </span>
@@ -60,23 +60,20 @@ export default function ScenarioMini({ convId, replied }: { convId: number; repl
       </button>
       {open && (
         <div className="scenario-mini-body" aria-live="polite">
-          {act2 ? (
-            <>
-              <div className="scene-phone">
-                <SceneThread messages={scenario.act2.messages} shown={shown} typing={playing} />
-              </div>
-              {shown >= total && <p className="scene-thought">💭 {scenario.act2.thought}</p>}
-            </>
-          ) : (
-            <p className="scene-thought">💭 {scenario.scene.thought}</p>
+          {act2 && (
+            <div className="scene-phone">
+              <SceneThread messages={scenario.act2.messages} shown={shown} typing={playing} />
+            </div>
           )}
           {(!act2 || shown >= total) && (
-            <ul className="scenario-missions">
-              <li className="scenario-missions-head">💬 {act2 ? '이번엔 이렇게 따져 보세요' : '이렇게 따져 보세요'}</li>
-              {missions.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
-            </ul>
+            <div className="scene-angry">
+              <p>💭 {act2 ? scenario.act2.thought : scenario.scene.thought}</p>
+              <ul>
+                {missions.map((m) => (
+                  <li key={m}>👉 {m}</li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       )}

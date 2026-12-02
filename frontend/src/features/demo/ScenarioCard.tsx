@@ -68,13 +68,14 @@ export default function ScenarioCard({ scenario, compact = false, onClose, close
 
           {finished && (
             <div className="scene-after">
-              <p className="scene-thought">💭 {scene.thought}</p>
-              <ul className="scenario-missions">
-                <li className="scenario-missions-head">💬 이렇게 따져 보세요</li>
-                {scenario.missions.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
+              <div className="scene-angry">
+                <p>💭 {scene.thought}</p>
+                <ul>
+                  {scenario.missions.map((m) => (
+                    <li key={m}>👉 {m}</li>
+                  ))}
+                </ul>
+              </div>
               {scenario.note && <p className="scenario-note">{scenario.note}</p>}
               <p className="scenario-rule">
                 <b>욕설 · 반말 대환영</b> · 답이 오면 2막 🔔
