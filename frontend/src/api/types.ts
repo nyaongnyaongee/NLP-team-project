@@ -19,6 +19,7 @@ export type Conversation = {
   last_message_at?: string | null // 목록에서만 옴. 마지막 메시지 시각 (없으면 null)
   preview?: ConversationPreview // 목록에서만 옴
   unread?: number // 목록에서만 옴. 상대가 보낸 글 중 내가 아직 안 읽은 수
+  demo?: boolean // 시연용 예시 대화방 (할 일 · 일정 추출 보여 주기): 목록 맨 위 고정, 지울 수 없음
   // report, reported_at 은 선언하지 않는다 (치명 2)
 }
 
@@ -49,6 +50,7 @@ export type Message = {
   refined_text: string | null // 교사: 정제문 / 학부모: refined 인 자기 글만
   analysis: Record<string, unknown> | null // 교사에게만, 모양 자유. 실패 시 { error: string }
   status: MessageStatus // 학부모 화면은 읽지 않는다 (중대 5)
+  blocked?: boolean | null // 욕설만 있어 차단한 학부모 글 (교사: 「차단된 메시지입니다」, 학부모: 말풍선 아래 「차단됨」)
   refined?: boolean | null // 학부모에게만: 내 글이 다듬어져 선생님께 갔는지 (그때만 refined_text 가 옴)
   created_at: string
 }

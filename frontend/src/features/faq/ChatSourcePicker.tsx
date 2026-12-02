@@ -195,7 +195,9 @@ function ChatPreview({ conversation }: { conversation: Conversation }) {
             ? view.text
             : view.kind === 'pending'
               ? '정리 중인 메시지'
-              : view.kind === 'failed'
+              : view.kind === 'blocked'
+                ? '차단된 메시지입니다'
+                : view.kind === 'failed'
                 ? '정리하지 못한 메시지 (대화창에서 다시 정제)'
                 : '표시할 수 있는 내용이 없습니다'
         return (

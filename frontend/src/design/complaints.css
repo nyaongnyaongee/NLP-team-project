@@ -376,3 +376,153 @@ small) {
   justify-content: center;
   height: 1.5rem;
 }
+
+/* 교사 「내 이관 신청」: 카드를 누르면 신청 내역 (TeacherComplaintDetail) */
+.complaint-case-open {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.complaint-case-open .report-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.complaint-case-title {
+  font-size: var(--fs-body);
+  color: var(--navy);
+}
+.complaint-case-reason {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--text-2);
+}
+.complaint-case-open small {
+  color: var(--secondary);
+}
+/* 카드 안에 펼친 신청 내역 (TeacherComplaintDetail) */
+.complaint-inline-detail {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--ios-hairline);
+}
+.complaint-inline-detail h4 {
+  margin: var(--sp-3) 0 4px;
+  font-size: var(--fs-label);
+  color: var(--navy);
+}
+.complaint-progress {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--primary-strong);
+}
+.complaint-inline-detail .complaint-reason-text {
+  margin: 0;
+  font-size: var(--fs-label);
+  line-height: 1.6;
+}
+.complaint-inline-detail .complaint-hint {
+  margin: 0 0 var(--sp-2);
+}
+/* 펼친 내역의 대화: 좁은 칸에 맞춘 말풍선 (학부모 왼쪽 흰색 · 나 오른쪽 파랑) */
+.cx-conv {
+  margin-top: var(--sp-2);
+  border: 1px solid var(--ios-hairline);
+  border-radius: var(--r-m, 12px);
+  background: var(--surface-sub, #f6f7f9);
+  overflow: hidden;
+}
+.cx-conv > summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--navy);
+  background: var(--white);
+}
+.cx-conv > summary::-webkit-details-marker {
+  display: none;
+}
+.cx-conv > summary::after {
+  content: '펼치기 ▾';
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  color: var(--primary-strong);
+}
+.cx-conv[open] > summary::after {
+  content: '접기 ▴';
+}
+.cx-conv > summary small {
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  color: var(--text-3);
+}
+.cx-thread {
+  list-style: none;
+  margin: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--ios-hairline);
+}
+.cx-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 88%;
+  min-width: 0;
+}
+.cx-msg.mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.cx-bubble {
+  padding: 8px 11px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--white);
+  border: 1px solid var(--ios-hairline);
+  color: var(--navy);
+  font-size: var(--fs-label);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.cx-msg.mine .cx-bubble {
+  border-radius: 14px 14px 4px 14px;
+  border-color: transparent;
+  background: var(--primary-strong);
+  color: #fff;
+}
+.cx-bubble.muted {
+  font-style: italic;
+  color: var(--text-3);
+  background: transparent;
+  border-style: dashed;
+}
+.cx-msg time {
+  margin-top: 3px;
+  padding: 0 4px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.complaint-reason-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

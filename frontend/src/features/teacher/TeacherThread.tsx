@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { ApiError } from '../../api/client'
-import { closeConversation, deleteConversation, extractAgain } from '../../api/conversations'
+import { closeConversation, deleteConversation, extractAgain, resetDemoConversation } from '../../api/conversations'
 import { refineMessage, sendMessage } from '../../api/messages'
 import { listTasks } from '../../api/tasks'
 import type { Conversation, Task } from '../../api/types'
@@ -19,7 +18,6 @@ import { useResource } from '../chat/useResource'
 import { revealElement, revealRef } from '../chat/useReveal'
 import CandidatePanel from '../tasks/CandidatePanel'
 import ReplyDraftPanel, { DraftToggle } from './ReplyDraftPanel'
-import ShareFromChat, { type ShareResult } from './ShareFromChat'
 import { MemoPanel, MemoToggle } from './StudentMemo'
 import { useStudentMemo } from './useStudentMemo'
 import EmptyState from '../../components/EmptyState'
@@ -85,8 +83,6 @@ export default function TeacherThread({
   const [actionError, setActionError] = useState<string | null>(null)
   const [closing, setClosing] = useState(false)
   const [draftOpen, setDraftOpen] = useState(false) // 「AI 초안」 메모 칸
-  const [faqOpen, setFaqOpen] = useState(false) // 「공지 · Q&A」: 이 대화에서 나온 내용을 자주 묻는 질문 · 공지로
-  const [shared, setShared] = useState<ShareResult | null>(null)
   const [memoOpen, setMemoOpen] = useState(false) // 학생 메모 칸
   const memo = useStudentMemo(conversation.student_id ?? null) // 「대화 종료」를 눌러 고르는 중 (뽑고 닫기 · 그냥 닫기)
   const busyRef = useRef(false) // 연타로 같은 동작이 두 번 나가는 것을 막는다
@@ -140,6 +136,15 @@ export default function TeacherThread({
     })
   }
 
+  // 시연용 예시 방: 처음 상태로 (종료 · 후보 · 추가한 할 일 · 일정 모두)
+  const onDemoReset = () =>
+    void run(async () => {
+      setConversation(await resetDemoConversation(conversation.id))
+      setClosing(false)
+      setDraftOpen(false)
+      refreshAll()
+    })
+
   const onExtractAgain = () =>
     void run(async () => {
       setConversation(await extractAgain(conversation.id))
@@ -178,18 +183,12 @@ export default function TeacherThread({
           {conversation.student_id != null && (
             <MemoToggle open={memoOpen} onToggle={() => setMemoOpen((o) => !o)} />
           )}
-          <button
-            type="button"
-            className={`head-action faq-toggle${faqOpen ? ' on' : ''}`}
-            onClick={() => {
-              setFaqOpen((o) => !o)
-              setShared(null)
-            }}
-            aria-expanded={faqOpen}
-            title="이 대화 내용으로 자주 묻는 질문 · 공지 만들기"
-          >
-            공지 · Q&A
-          </button>
+          {conversation.demo && (
+            <button type="button" className="head-action demo-reset" onClick={onDemoReset} disabled={busy}
+              title="시연용: 대화 · 할 일 · 일정을 처음 상태로 되돌려요">
+              ↺ 처음으로
+            </button>
+          )}
           {closed ? (
             <span className="tag">종료됨</span>
           ) : (
@@ -212,22 +211,6 @@ export default function TeacherThread({
             취소
           </button>
         </div>
-      )}
-      {faqOpen && (
-        <ShareFromChat
-          conversationId={conversation.id}
-          onDone={(r) => {
-            setFaqOpen(false)
-            setShared(r)
-          }}
-          onCancel={() => setFaqOpen(false)}
-        />
-      )}
-      {shared && (
-        <p className="info faq-saved" role="status">
-          {shared === 'faq' ? '자주 묻는 질문에 등록했어요.' : shared === 'notice-sent' ? '공지를 게시했어요.' : '공지를 임시 저장했어요.'}{' '}
-          <Link to={shared === 'faq' ? '/teacher/notices/faq' : '/teacher/notices'}>보러 가기 ›</Link>
-        </p>
       )}
       {conversation.student_id != null && memoOpen && <MemoPanel memo={memo} studentName={conversation.student_name} />}
 
@@ -294,6 +277,7 @@ export default function TeacherThread({
                   </div>
                 </>
               )}
+              {view.kind === 'blocked' && <div className="chat-bubble blocked">차단된 메시지입니다</div>}
               {view.kind === 'empty' && <div className="chat-bubble">표시할 수 있는 내용이 없습니다</div>}
             </li>
           )
@@ -313,7 +297,7 @@ export default function TeacherThread({
               onRemoved={(id) => setCandidates((prev) => prev.filter((p) => p.id !== id))}
             />
           </div>
-          {!deleted && (
+          {!deleted && !conversation.demo && (
             <button type="button" className="delete-item" onClick={onDelete} disabled={busy}>
               대화 삭제
             </button>

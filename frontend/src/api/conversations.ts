@@ -34,6 +34,11 @@ export async function markRead(id: number): Promise<void> {
   await request<null>(`/conversations/${id}/read`, { method: 'POST' })
 }
 
+// 시연용 예시 방 「처음으로」: 열린 대화 + 대본 메시지만 남기고 이 방의 할 일 · 일정도 지운다.
+export function resetDemoConversation(id: number): Promise<Conversation> {
+  return request<Conversation>(`/conversations/${id}/demo-reset`, { method: 'POST' })
+}
+
 // 닫힌 대화에서만 (아니면 409).
 export function extractAgain(id: number): Promise<Conversation> {
   return request<Conversation>(`/conversations/${id}/extract`, { method: 'POST' })

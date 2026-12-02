@@ -217,13 +217,50 @@ input.invite-input,
   color: var(--primary-strong);
   overflow-wrap: anywhere;
 }
+.invite-qr-dialog {
+  width: min(calc(100% - 32px), 560px);
+  max-height: 94svh;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--r-l);
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  background: var(--white);
+  color: var(--navy);
+  box-shadow: 0 14px 45px #1f2d4833;
+}
+.invite-qr-dialog::backdrop {
+  background: #1f2d4866;
+}
 .invite-qr {
   text-align: center;
-  margin-top: 14px;
+}
+.invite-qr-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  margin-bottom: var(--sp-3);
+}
+.invite-qr-top small {
+  display: block;
+  font-size: var(--fs-caption);
+  color: var(--secondary);
+}
+.invite-qr-close {
+  border: 0;
+  background: none;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--secondary);
+  min-width: var(--touch);
+  min-height: var(--touch);
 }
 .invite-qr img {
-  width: min(100%, 280px);
+  display: block;
+  /* 화면 높이에 맞춰 최대한 크게 (교실 화면에 띄워 폰으로 찍기) */
+  width: min(100%, calc(94svh - 240px), 480px);
   height: auto;
+  margin: 0 auto var(--sp-3);
   image-rendering: pixelated;
 }
 .invite-qr small {
@@ -511,32 +548,6 @@ input.invite-input,
   margin: 0;
   min-height: 48px;
 }
-.faq-panel .faq-editor {
-  margin: 0;
-}
-.faq-panel textarea {
-  height: auto;
-}
-.head-action.faq-toggle {
-  color: var(--primary-strong);
-}
-.head-action.faq-toggle.on {
-  background: var(--light-blue);
-}
-.faq-saved a {
-  color: var(--action-text);
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch);
-}
-.share-kind {
-  display: inline-flex;
-  margin-bottom: 6px;
-}
-.faq-editor textarea.chat-notice-body {
-  min-height: 180px;
-}
 /* Q&A 추가: 「대화에서 가져오기」 — 대화 카드를 누르면 내용이 펼쳐지고 「이 대화로 쓰기」 */
 .src-open {
   margin: var(--sp-1) 0 2px;
@@ -692,4 +703,13 @@ a.link-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/* 시연용 예시 대화방: 교사 목록 맨 위 고정 표시 */
+.tag.demo-pin {
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+.head-action.demo-reset {
+  color: var(--primary-strong);
 }

@@ -54,6 +54,7 @@ export default function ConversationList({
                 <b>{titleOf(c)}</b>
               ) : (
                 <>
+                  {c.demo && <span className="tag demo-pin">📌 시연용</span>}
                   <b>{parentLabel(c).name}</b>
                   {parentLabel(c).sub && <span className="row-sub">{parentLabel(c).sub}</span>}
                 </>
@@ -106,6 +107,7 @@ export default function ConversationList({
 
   const actionsOf = (c: Conversation): SwipeAction[] => {
     const t = titleOf(c)
+    if (c.demo) return [] // 시연용 예시 방: 지우기 · 종료는 대화방 안에서만 (종료하고 뽑기를 보여 주는 방)
     if (c.status === 'closed') {
       return onDelete
         ? [{ key: 'delete', label: '삭제', ariaLabel: `${t} 대화 삭제`, danger: true, onConfirm: () => onDelete(c.id) }]

@@ -26,7 +26,8 @@ export function useStatusFilter(conversations: Conversation[], role: 'teacher' |
 
   const openCount = conversations.filter((c) => c.status !== 'closed').length
   const shown = sortConversations(
-    conversations.filter((c) => (show === 'closed') === (c.status === 'closed')),
+    // 시연용 예시 방은 종료돼 있어도 「대화 중」 탭 맨 위에 둔다 (다음 사람이 들어가면 처음 상태로 되돌아간다)
+    conversations.filter((c) => (show === 'closed') === (c.status === 'closed') || (show === 'open' && c.demo)),
     sort.key,
     sort.desc,
   )

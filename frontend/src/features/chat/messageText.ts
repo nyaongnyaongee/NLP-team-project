@@ -6,9 +6,10 @@ export type TeacherView =
   | { kind: 'text'; text: string }
   | { kind: 'pending' }
   | { kind: 'failed'; reason: string | null }
+  | { kind: 'blocked' } // 욕설만 있어 차단한 글: 원문 · 정제문 없이 「차단된 메시지입니다」
   | { kind: 'empty' } // 완료인데 보여줄 글이 없는 경우, 알 수 없는 상태
 
-export type ParentView = { kind: 'text'; text: string; refined: boolean; refinedText: string | null }
+export type ParentView = { kind: 'text'; text: string; refined: boolean; refinedText: string | null; blocked: boolean }
 
 function errorOf(analysis: Message['analysis']): string | null {
   const e = analysis?.error
@@ -25,6 +26,7 @@ export function teacherView(m: Message): TeacherView {
     case 'failed':
       return { kind: 'failed', reason: errorOf(m.analysis) }
     case 'done': {
+      if (m.blocked === true) return { kind: 'blocked' }
       const text = m.refined_text ?? m.raw_text // 정제문, 없으면 통과된 원문
       return text === null ? { kind: 'empty' } : { kind: 'text', text }
     }
@@ -37,5 +39,5 @@ export function teacherView(m: Message): TeacherView {
 // 정제문은 refined 일 때만 읽는다 (「정제됨」을 누르면 펼쳐 보임).
 export function parentView(m: Message): ParentView {
   const refined = m.refined === true
-  return { kind: 'text', text: m.raw_text ?? '', refined, refinedText: refined ? m.refined_text : null }
+  return { kind: 'text', text: m.raw_text ?? '', refined, refinedText: refined ? m.refined_text : null, blocked: m.blocked === true }
 }
