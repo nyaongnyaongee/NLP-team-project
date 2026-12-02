@@ -509,3 +509,6 @@
     animation: none;
   }
 }
+.scenario-fire {
+  white-space: nowrap;
+}

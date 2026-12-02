@@ -40,7 +40,9 @@ export default function ScenarioCard({ scenario, compact = false, onClose, close
         <span className="scenario-emoji" aria-hidden="true">{scenario.emoji}</span>
         <div>
           <h3>{scenario.title}</h3>
-          <small>실제 선생님이 겪은 일 · {level} {fire}</small>
+          <small>
+            실제 사례 · {level} <span className="scenario-fire">{fire}</span>
+          </small>
         </div>
         {onClose && (
           <button type="button" className="link-button scenario-close" onClick={onClose}>

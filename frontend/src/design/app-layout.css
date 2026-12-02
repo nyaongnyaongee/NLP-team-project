@@ -706,9 +706,10 @@ a.link-button {
 }
 
 /* 시연용 예시 대화방: 교사 목록 맨 위 고정 표시 */
-.tag.demo-pin {
-  margin-right: 6px;
+.demo-pin {
   flex-shrink: 0;
+  font-size: 13px;
+  line-height: 1;
 }
 .head-action.demo-reset {
   color: var(--primary-strong);

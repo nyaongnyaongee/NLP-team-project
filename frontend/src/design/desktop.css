@@ -564,7 +564,7 @@
     margin-bottom: 0;
   }
   .teacher-complaints > .complaint-form > .complaint-choices {
-    flex: 1 1 auto;
+    flex: 0 1 auto; /* 내용만큼만 (대화가 많으면 칸 안에서 스크롤) */
     min-height: 120px;
     max-height: none;
     overflow-y: auto;

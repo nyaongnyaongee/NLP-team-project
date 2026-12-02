@@ -34,12 +34,9 @@ function groupOf(t: Task, today: string): GroupKey {
   return 'later'
 }
 
-const WEEKDAY = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long' })
-
 export default function TodosTab() {
   const { tasks, loading, error, replace, remove, add } = useTaskList('todo')
   const [today] = useState(() => kstDateKey(new Date()) ?? '')
-  const [todayLabel] = useState(() => WEEKDAY.format(new Date()))
   const [showDone, setShowDone] = useState(false)
 
   const groups = useMemo(() => {
@@ -58,11 +55,10 @@ export default function TodosTab() {
   return (
     <section className="todo-app">
       <div className="eyebrow">MY TO-DO LIST</div>
-      <div className="todo-app-head">
-        <div>
-          <h2>투두리스트</h2>
-          <p className="todo-app-date">{todayLabel}</p>
-        </div>
+      <div className="tool-heading todo-app-head">
+        <h2>
+          투두리스트 {!loading && !error && <span className="count">{remaining}</span>}
+        </h2>
         {!loading && !error && tasks.length > 0 && (
           <div className="todo-progress" aria-label={`할 일 ${tasks.length}개 중 ${doneCount}개 완료`}>
             <span className="todo-progress-text">

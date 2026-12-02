@@ -54,7 +54,7 @@ export default function ConversationList({
                 <b>{titleOf(c)}</b>
               ) : (
                 <>
-                  {c.demo && <span className="tag demo-pin">📌 시연용</span>}
+                  {c.demo && <span className="demo-pin" title="시연용 예시 대화 (맨 위 고정)" aria-label="시연용 예시 대화">📌</span>}
                   <b>{parentLabel(c).name}</b>
                   {parentLabel(c).sub && <span className="row-sub">{parentLabel(c).sub}</span>}
                 </>

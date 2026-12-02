@@ -10,6 +10,7 @@ import { parentLabel } from '../chat/chatTitle'
 import MessageForm, { type MessageFormHandle } from '../chat/MessageForm'
 import NewMessageButton from '../chat/NewMessageButton'
 import { teacherView } from '../chat/messageText'
+import TypeText from '../chat/TypeText'
 import { useConversation } from '../chat/useConversation'
 import { useChatScroll } from '../chat/useChatScroll'
 import { useMarkRead } from '../chat/useMarkRead'
@@ -44,6 +45,19 @@ export default function TeacherThread({
 }) {
   const { conversation, setConversation, refresh: refreshConversation } = useConversation(initial)
   const { messages, loading, error, upsert, refresh: refreshMessages } = useMessages(initial.id)
+  // 도착 연출: 이 화면에서 「정제 중」으로 본 학부모 글이 다 다듬어지면 그 글만 타자 치듯 · 차단은 흔들며 등장
+  // (처음 열 때 이미 있던 글은 그대로 보여 준다)
+  const [track, setTrack] = useState(() => ({ msgs: messages, pending: new Set<number>(), arrived: new Set<number>() }))
+  if (track.msgs !== messages) {
+    const pending = new Set(track.pending)
+    const arrivedNow = new Set(track.arrived)
+    for (const m of messages) {
+      if (m.status === 'pending') pending.add(m.id)
+      else if (pending.delete(m.id)) arrivedNow.add(m.id)
+    }
+    setTrack({ msgs: messages, pending, arrived: arrivedNow })
+  }
+  const arrived = track.arrived
   useMarkRead(initial.id, messages)
 
   const closed = conversation.status === 'closed'
@@ -257,11 +271,23 @@ export default function TeacherThread({
               <div className="chat-name">
                 {mine ? '나' : parentLabel(conversation).name} <span>{formatTime(m.created_at)}</span>
               </div>
-              {view.kind === 'text' && <div className="chat-bubble">{view.text}</div>}
+              {view.kind === 'text' &&
+                (arrived.has(m.id) ? (
+                  <div className="chat-bubble arrived">
+                    <TypeText text={view.text} />
+                  </div>
+                ) : (
+                  <div className="chat-bubble">{view.text}</div>
+                ))}
               {view.kind === 'pending' && (
-                <div className="chat-bubble">
-                  <span className="spinner blue" />
-                  정제 중
+                <div className="chat-bubble refining" aria-label="AI가 말투를 다듬는 중">
+                  <span className="refining-spark" aria-hidden="true">✦</span>
+                  AI가 말투를 다듬는 중
+                  <span className="refining-dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
                 </div>
               )}
               {view.kind === 'failed' && (
@@ -277,7 +303,9 @@ export default function TeacherThread({
                   </div>
                 </>
               )}
-              {view.kind === 'blocked' && <div className="chat-bubble blocked">차단된 메시지입니다</div>}
+              {view.kind === 'blocked' && (
+                <div className={`chat-bubble blocked${arrived.has(m.id) ? ' arrived-shake' : ''}`}>차단된 메시지입니다</div>
+              )}
               {view.kind === 'empty' && <div className="chat-bubble">표시할 수 있는 내용이 없습니다</div>}
             </li>
           )
