@@ -53,7 +53,7 @@ const ALL: Scenario[] = [
     id: 'academy',
     emoji: '🚕',
     title: '학원 픽업 서비스',
-    heat: 3,
+    heat: 2,
     situation: [
       '갑자기 일이 생겼다.\n선생님께 아이를 학원까지 좀 데려다 달라고 했다.',
       '그런데 「근무 중이라 어렵다」고 거절당했다.\n학교 바로 옆 학원인데?',
@@ -124,7 +124,7 @@ const ALL: Scenario[] = [
 // 순한 것부터 (같은 맵기는 적은 순서대로)
 export const SCENARIOS: Scenario[] = [...ALL].sort((a, b) => a.heat - b.heat)
 
-const LEVEL = ['', '순한맛', '순한맛', '중간맛', '매운맛', '지옥맛']
+const LEVEL = ['', '순한맛', '중간맛', '매운맛', '아주 매운맛', '지옥맛'] // 🔥 개수와 한 칸씩 맞춤
 
 export function heatLabel(s: Scenario): { fire: string; level: string } {
   return { fire: s.heatText ?? '🔥'.repeat(s.heat), level: s.heatText ? '점점 매워짐' : LEVEL[s.heat] }
